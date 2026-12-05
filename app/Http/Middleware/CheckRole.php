@@ -12,7 +12,7 @@ class CheckRole
     public function handle(
         Request $request,
         Closure $next,
-        ...$roles
+        string ...$roles
     ): Response
     {
         if (!$request->user()) {

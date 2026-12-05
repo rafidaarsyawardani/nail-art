@@ -3,35 +3,46 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LayananController;
 
-// Halaman utama untuk semua pengunjung
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Routing autentikasi
 Auth::routes();
 
-// Halaman setelah berhasil login
 Route::get('/home', [HomeController::class, 'index'])
     ->middleware(['auth', 'role:admin,customer'])
     ->name('home');
 
-// Hak akses khusus Admin
+// Katalog layanan untuk semua pengguna
+Route::get('/layanan', [LayananController::class, 'index'])
+    ->name('layanan.index');
+
+// Khusus Admin
 Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::resource('layanan', LayananController::class)
+        ->except(['index', 'show']);
+
     Route::get('/uji-admin', function () {
         return 'Halaman khusus Admin';
     });
 });
 
-// Hak akses khusus Customer
+// Detail layanan untuk semua pengguna
+Route::get('/layanan/{id}', [LayananController::class, 'show'])
+    ->whereNumber('id')
+    ->name('layanan.show');
+
+// Khusus Customer
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/uji-customer', function () {
         return 'Halaman khusus Customer';
     });
 });
 
-// Hak akses Admin dan Customer
+// Admin dan Customer
 Route::middleware(['auth', 'role:admin,customer'])->group(function () {
     Route::get('/uji-bersama', function () {
         return 'Halaman Admin dan Customer';
