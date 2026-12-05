@@ -144,6 +144,34 @@
                             Lihat Detail
                         </a>
 
+                        @if($role === 'customer')
+
+                            @if(in_array($item->kategori->kode_kategori, [
+                                'press_on',
+                                'kuku_asli'
+                            ]))
+                                <a href="{{ route('reservasi.create', [
+                                    'layanan_id' => $item->id
+                                ]) }}"
+                                class="btn btn-primary btn-sm w-100 mt-2">
+                                    Pesan Sekarang
+                                </a>
+                            @else
+                                <a href="{{ route('reservasi.create') }}"
+                                class="btn btn-outline-primary btn-sm w-100 mt-2">
+                                    Pilih dalam Reservasi
+                                </a>
+                            @endif
+
+                        @elseif(!$role && auth()->guest())
+
+                            <a href="{{ route('login') }}"
+                            class="btn btn-primary btn-sm w-100 mt-2">
+                                Login untuk Reservasi
+                            </a>
+
+                        @endif
+
                         @if($role === 'admin')
                             <div class="d-flex gap-2 mt-2">
 

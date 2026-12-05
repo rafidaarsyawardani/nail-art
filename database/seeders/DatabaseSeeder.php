@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             KategoriLayananSeeder::class,
             LayananSeeder::class,
+            NailistSeeder::class,
+            JadwalNailistSeeder::class,
         ]);
     }
 }

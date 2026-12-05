@@ -57,10 +57,39 @@
                     </p>
 
                     @guest
+
                         <a href="{{ route('login') }}"
                            class="btn btn-primary">
                             Login untuk Reservasi
                         </a>
+
+                    @else
+
+                        @if(session('user_role') === 'customer' && $layanan->status_aktif)
+
+                            @if(in_array($layanan->kategori->kode_kategori, [
+                                'press_on',
+                                'kuku_asli'
+                            ]))
+
+                                <a href="{{ route('reservasi.create', [
+                                    'layanan_id' => $layanan->id
+                                ]) }}"
+                                   class="btn btn-primary">
+                                    Pesan Sekarang
+                                </a>
+
+                            @else
+
+                                <a href="{{ route('reservasi.create') }}"
+                                   class="btn btn-primary">
+                                    Pilih dalam Reservasi
+                                </a>
+
+                            @endif
+
+                        @endif
+
                     @endguest
 
                     <a href="{{ route('layanan.index') }}"
