@@ -50,4 +50,11 @@ class Reservasi extends Model
             'reservasi_id'
         );
     }
+    public function pembatalan()
+    {
+        return $this->hasMany(
+            Pembatalan::class,
+            'reservasi_id'
+        );
+    }
 }
