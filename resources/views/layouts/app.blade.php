@@ -34,7 +34,7 @@
 
     <div id="app" class="d-flex flex-column min-vh-100">
 
-        @if(auth()->check() && in_array(session('user_role'), ['admin', 'nailist']))
+        @if(auth()->check() && in_array(session('user_role'), ['admin', 'nailist'], true))
 
             {{-- Navbar Admin dan Nailist --}}
             @include('layouts.partials.navbar')

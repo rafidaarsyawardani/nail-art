@@ -234,6 +234,60 @@
 
     </div>
 
+    {{-- Informasi pembayaran --}}
+    <div class="card mb-4 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-semibold mb-4">
+                Informasi Pembayaran
+            </h5>
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <p>
+                        <strong>Total Tagihan:</strong>
+                        Rp{{ number_format($reservasi->total_harga, 0, ',', '.') }}
+                    </p>
+
+                    <p>
+                        <strong>Total Dibayar:</strong>
+                        Rp{{ number_format($reservasi->total_dibayar, 0, ',', '.') }}
+                    </p>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <p>
+                        <strong>Sisa Tagihan:</strong>
+                        Rp{{ number_format(
+                            max(0, $reservasi->total_harga - $reservasi->total_dibayar),
+                            0,
+                            ',',
+                            '.'
+                        ) }}
+                    </p>
+
+                    <p>
+                        <strong>Status Pembayaran:</strong>
+                        {{ ucfirst(str_replace(
+                            '_',
+                            ' ',
+                            $reservasi->status_pembayaran
+                        )) }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
     {{-- Informasi konfirmasi --}}
     @if($reservasi->waktu_konfirmasi)
 
@@ -282,14 +336,109 @@
 
     @endif
 
-    {{-- Aksi khusus admin --}}
-    @if(session('user_role') === 'admin')
+    {{-- Informasi pengajuan pembatalan --}}
+    @if($reservasi->pembatalan->isNotEmpty())
+
+        <div class="card mb-4 shadow-sm">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-semibold mb-4">
+                    Riwayat Pengajuan Pembatalan
+                </h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Alasan</th>
+                                <th>Status</th>
+                                <th>Tanggal Pengajuan</th>
+
+                                @if($role === 'admin')
+                                    <th>Aksi</th>
+                                @endif
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach($reservasi->pembatalan as $item)
+
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+
+                                    <td>{{ $item->alasan }}</td>
+
+                                    <td>
+
+                                        @switch($item->status)
+
+                                            @case('pending')
+                                                <span class="badge bg-warning text-dark">
+                                                    Menunggu Persetujuan
+                                                </span>
+                                                @break
+
+                                            @case('approved')
+                                                <span class="badge bg-success">
+                                                    Disetujui
+                                                </span>
+                                                @break
+
+                                            @case('rejected')
+                                                <span class="badge bg-danger">
+                                                    Ditolak
+                                                </span>
+                                                @break
+
+                                            @default
+                                                {{ ucfirst($item->status) }}
+
+                                        @endswitch
+
+                                    </td>
+
+                                    <td>
+                                        {{ $item->created_at?->format('d/m/Y H:i') }}
+                                    </td>
+
+                                    @if($role === 'admin')
+                                        <td>
+                                            <a href="{{ route('pembatalan.show', $item->id) }}"
+                                               class="btn btn-outline-primary btn-sm">
+                                                Detail
+                                            </a>
+                                        </td>
+                                    @endif
+
+                                </tr>
+
+                            @endforeach
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    @endif
+
+    {{-- Aksi khusus Admin --}}
+    @if($role === 'admin')
 
         @if(in_array($reservasi->status, [
             'pending',
             'confirmed',
             'in_progress'
-        ]))
+        ], true))
 
             <div class="card mb-4 shadow-sm">
 
@@ -386,15 +535,16 @@
 
     @endif
 
-    {{-- Informasi khusus customer --}}
-    @if(session('user_role') === 'customer')
+    {{-- Informasi khusus Customer --}}
+    @if($role === 'customer')
 
         @switch($reservasi->status)
 
             @case('pending')
                 <div class="alert alert-info">
                     Reservasi telah diajukan.
-                    Silakan menunggu konfirmasi dari Admin.
+                    Silakan menyelesaikan pembayaran DP sesuai
+                    ketentuan dan menunggu konfirmasi Admin.
                 </div>
                 @break
 
@@ -433,18 +583,122 @@
 
         @endswitch
 
+        {{-- Pengajuan pembatalan khusus Customer --}}
+        @if(in_array($reservasi->status, [
+            'pending',
+            'confirmed'
+        ], true))
+
+            @if(!$reservasi->pembatalan->contains(function ($item) {
+                return in_array($item->status, [
+                    'pending',
+                    'approved'
+                ], true);
+            }))
+
+                <a href="{{ route('pembatalan.create', $reservasi->id) }}"
+                   class="btn btn-danger mb-3">
+                    Ajukan Pembatalan
+                </a>
+
+            @else
+
+                <div class="alert alert-warning">
+                    Pengajuan pembatalan sudah tersedia.
+                    Silakan menunggu hasil pemeriksaan Admin.
+                </div>
+
+            @endif
+
+        @endif
+
     @endif
 
-    {{-- Tombol kembali --}}
-    <a href="{{ route('reservasi.index') }}"
-       class="btn btn-secondary">
-        Kembali
-    </a>
+    {{-- Informasi khusus Nailist --}}
+    @if($role === 'nailist')
+
+        @switch($reservasi->status)
+
+            @case('pending')
+                <div class="alert alert-warning">
+                    Reservasi ini masih menunggu konfirmasi Admin.
+                </div>
+                @break
+
+            @case('confirmed')
+                <div class="alert alert-success">
+                    Reservasi telah dikonfirmasi.
+                    Persiapkan layanan sesuai jadwal dan rincian reservasi.
+                </div>
+                @break
+
+            @case('in_progress')
+                <div class="alert alert-info">
+                    Reservasi sedang dalam proses pengerjaan.
+                </div>
+                @break
+
+            @case('completed')
+                <div class="alert alert-success">
+                    Pengerjaan reservasi telah selesai.
+                </div>
+                @break
+
+            @case('rejected')
+                <div class="alert alert-danger">
+                    Reservasi ini telah ditolak oleh Admin.
+                </div>
+                @break
+
+            @case('cancelled')
+                <div class="alert alert-secondary">
+                    Reservasi ini telah dibatalkan.
+                </div>
+                @break
+
+        @endswitch
+
+    @endif
+
+    {{-- Tombol navigasi sesuai role --}}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <a href="{{ route(
+            $role === 'nailist'
+                ? 'nailist.reservasi.index'
+                : 'reservasi.index'
+        ) }}"
+           class="btn btn-secondary">
+            Kembali
+        </a>
+
+        @if($role === 'customer')
+
+            <a href="{{ route('layanan.index') }}"
+               class="btn btn-outline-primary">
+                Katalog Layanan
+            </a>
+
+            <a href="{{ route('pembayaran.riwayat') }}"
+               class="btn btn-outline-success">
+                Riwayat Pembayaran
+            </a>
+
+        @elseif($role === 'admin')
+
+            <a href="{{ route('pembayaran.index') }}"
+               class="btn btn-outline-success">
+                Kelola Pembayaran
+            </a>
+
+        @endif
+
+    </div>
 
 </div>
 
 {{-- Modal penolakan reservasi --}}
-@if(session('user_role') === 'admin' &&
+@if($role === 'admin' &&
     $reservasi->status === 'pending')
 
     <div class="modal fade"
@@ -496,7 +750,7 @@
 
                         <small class="text-muted">
                             Alasan penolakan akan ditampilkan
-                            kepada customer.
+                            kepada Customer.
                         </small>
 
                     </div>

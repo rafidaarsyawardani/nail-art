@@ -31,8 +31,54 @@ class User extends Authenticatable
         ];
     }
 
+    // Relasi role pengguna
     public function userRole()
     {
         return $this->hasOne(UserRole::class);
+    }
+
+    // Relasi dengan data master Nailist
+    public function nailist()
+    {
+        return $this->hasOne(
+            Nailist::class,
+            'user_id'
+        );
+    }
+
+    // Konsultasi yang diajukan Customer
+    public function konsultasis()
+    {
+        return $this->hasMany(
+            Konsultasi::class,
+            'user_id'
+        );
+    }
+
+    // Konsultasi yang direspons oleh Nailist
+    public function konsultasiDitangani()
+    {
+        return $this->hasMany(
+            Konsultasi::class,
+            'responded_by'
+        );
+    }
+
+    // Riwayat pembayaran Customer
+    public function pembayaran()
+    {
+        return $this->hasMany(
+            Pembayaran::class,
+            'user_id'
+        );
+    }
+
+    // Pembayaran yang diverifikasi Admin
+    public function pembayaranDiverifikasi()
+    {
+        return $this->hasMany(
+            Pembayaran::class,
+            'diverifikasi_oleh'
+        );
     }
 }
