@@ -20,4 +20,9 @@ class KategoriLayanan extends Model
             'kategori_id'
         );
     }
+
+    public function konsultasis()
+    {
+        return $this->hasMany(Konsultasi::class, 'kategori_id');
+    }
 }

@@ -12,13 +12,12 @@ class Reservasi extends Model
         'user_id',
         'nailist_id',
         'jadwal_id',
+        'konsultasi_id',
         'total_harga',
         'total_durasi',
         'status',
         'status_pembayaran',
         'total_dibayar',
-
-        // Kolom tambahan T2
         'dikonfirmasi_oleh',
         'waktu_konfirmasi',
         'alasan_penolakan',
@@ -37,19 +36,13 @@ class Reservasi extends Model
     // Relasi dengan Customer
     public function user()
     {
-        return $this->belongsTo(
-            User::class,
-            'user_id'
-        );
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     // Relasi dengan Nailist
     public function nailist()
     {
-        return $this->belongsTo(
-            Nailist::class,
-            'nailist_id'
-        );
+        return $this->belongsTo(Nailist::class, 'nailist_id');
     }
 
     // Relasi dengan jadwal Nailist
@@ -79,7 +72,25 @@ class Reservasi extends Model
         );
     }
 
-    // Relasi dengan Admin yang melakukan konfirmasi (T2)
+    // Relasi pembatalan (T4)
+    public function pembatalan()
+    {
+        return $this->hasMany(
+            Pembatalan::class,
+            'reservasi_id'
+        );
+    }
+
+    // Relasi konsultasi (T5)
+    public function konsultasi()
+    {
+        return $this->belongsTo(
+            Konsultasi::class,
+            'konsultasi_id'
+        );
+    }
+
+    // Admin yang melakukan konfirmasi
     public function konfirmator()
     {
         return $this->belongsTo(
@@ -88,7 +99,7 @@ class Reservasi extends Model
         );
     }
 
-    // Relasi dengan pengguna yang mengubah status (T2)
+    // Pengguna yang mengubah status
     public function pengubahStatus()
     {
         return $this->belongsTo(
