@@ -17,7 +17,22 @@ class Reservasi extends Model
         'status',
         'status_pembayaran',
         'total_dibayar',
+
+        // Kolom tambahan T2
+        'dikonfirmasi_oleh',
+        'waktu_konfirmasi',
+        'alasan_penolakan',
+        'status_diubah_oleh',
+        'waktu_perubahan_status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'waktu_konfirmasi' => 'datetime',
+            'waktu_perubahan_status' => 'datetime',
+        ];
+    }
 
     public function user()
     {
@@ -48,6 +63,24 @@ class Reservasi extends Model
         return $this->hasMany(
             DetailReservasi::class,
             'reservasi_id'
+        );
+    }
+
+    // Relasi dengan admin yang melakukan konfirmasi
+    public function konfirmator()
+    {
+        return $this->belongsTo(
+            User::class,
+            'dikonfirmasi_oleh'
+        );
+    }
+
+    // Relasi dengan pengguna yang mengubah status
+    public function pengubahStatus()
+    {
+        return $this->belongsTo(
+            User::class,
+            'status_diubah_oleh'
         );
     }
 }
