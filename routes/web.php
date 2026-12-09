@@ -6,10 +6,18 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\NailistController;
+use App\Http\Controllers\KategoriLayananController;
+use App\Http\Controllers\KonfirmasiReservasiController;
+use App\Http\Controllers\JadwalNailistController;
 
 // Halaman utama
 Route::get('/', function () {
-    return view('welcome');
+    if (Auth::check() &&
+        session('user_role') === 'admin') {
+        return redirect()->route('home');
+    }
+
+    return view('guest.index');
 });
 
 // Autentikasi
@@ -31,6 +39,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('layanan', LayananController::class)
         ->except(['index', 'show']);
 
+    // CRUD Master Kategori Layanan (M2)
+    Route::resource('kategori-layanan', KategoriLayananController::class)
+        ->parameters([
+            'kategori-layanan' => 'kategori_layanan'
+        ]);
+
     // CRUD Master Nailist (M3)
     Route::resource('nailist', NailistController::class);
 
@@ -38,6 +52,31 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         return 'Halaman khusus Admin';
     });
 
+    // T2 - Konfirmasi reservasi dan status pengerjaan
+    Route::patch('/reservasi/{id}/konfirmasi',
+        [KonfirmasiReservasiController::class, 'konfirmasi'])
+        ->whereNumber('id')
+        ->name('reservasi.konfirmasi');
+
+    Route::patch('/reservasi/{id}/tolak',
+        [KonfirmasiReservasiController::class, 'tolak'])
+        ->whereNumber('id')
+        ->name('reservasi.tolak');
+
+    Route::patch('/reservasi/{id}/mulai',
+        [KonfirmasiReservasiController::class, 'mulai'])
+        ->whereNumber('id')
+        ->name('reservasi.mulai');
+
+    Route::patch('/reservasi/{id}/selesai',
+        [KonfirmasiReservasiController::class, 'selesai'])
+        ->whereNumber('id')
+        ->name('reservasi.selesai');
+
+    // T2 - Pengelolaan jadwal nailist
+    Route::resource('jadwal-nailist', JadwalNailistController::class)
+        ->except(['show'])
+        ->parameters(['jadwal-nailist' => 'id']);
 });
 
 // Detail layanan untuk semua pengguna
