@@ -90,15 +90,23 @@
                                     </a>
                                 </li>
 
+                           
                             <!-- Menu khusus Admin -->
                             @elseif(session('user_role') === 'admin')
 
-                                <li class="nav-item">
-                                    <a class="nav-link"
-                                       href="{{ route('reservasi.index') }}">
-                                        Daftar Reservasi
-                                    </a>
-                                </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link"
+                                            href="{{ route('reservasi.index') }}">
+                                            Daftar Reservasi
+                                        </a>
+                                    </li>
+
+                                    <li class="nav-item">
+                                        <a class="nav-link"
+                                        href="{{ route('reports.layanan-terlaris') }}">
+                                            Laporan
+                                        </a>
+                                    </li>
 
                                 <li class="nav-item">
                                     <a class="nav-link"
@@ -115,6 +123,7 @@
                                 </li>
 
                             @endif
+
 
                         @endauth
 
