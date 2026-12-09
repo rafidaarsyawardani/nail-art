@@ -103,6 +103,49 @@ class HomeController extends Controller
             ));
         }
 
+        // Dashboard Nailist
+        if ($role === 'nailist') {
+
+            $nailist = $request->user()->nailist;
+
+            abort_unless(
+                $nailist && $nailist->status_aktif,
+                403,
+                'Akses ditolak.'
+            );
+
+            $nailistId = $nailist->id;
+
+            $totalReservasi = Reservasi::where(
+                'nailist_id', $nailistId
+            )->count();
+
+            $menungguKonfirmasi = Reservasi::where(
+                'nailist_id', $nailistId
+            )->where('status', 'pending')->count();
+
+            $reservasiSelesai = Reservasi::where(
+                'nailist_id', $nailistId
+            )->where('status', 'completed')->count();
+
+            $reservasiTerbaru = Reservasi::with([
+                'user',
+                'jadwal'
+            ])
+                ->where('nailist_id', $nailistId)
+                ->latest()
+                ->limit(5)
+                ->get();
+
+            return view('dashboard.nailist', compact(
+                'nailist',
+                'totalReservasi',
+                'menungguKonfirmasi',
+                'reservasiSelesai',
+                'reservasiTerbaru'
+            ));
+        }
+
         abort(403, 'Akses ditolak.');
     }
 }

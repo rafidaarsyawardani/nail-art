@@ -9,6 +9,7 @@ class Nailist extends Model
     protected $table = 'nailist';
 
     protected $fillable = [
+        'user_id',
         'nama_nailist',
         'spesialisasi',
         'deskripsi',
@@ -20,6 +21,15 @@ class Nailist extends Model
         return [
             'status_aktif' => 'boolean',
         ];
+    }
+
+    // Relasi dengan akun pengguna Nailist
+    public function user()
+    {
+        return $this->belongsTo(
+            User::class,
+            'user_id'
+        );
     }
 
     public function jadwal()

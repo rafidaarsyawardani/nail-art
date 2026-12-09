@@ -45,7 +45,10 @@ class LoginController extends Controller
                 ->where('user_id', Auth::id())
                 ->first();
 
-            if (!$ur || !$ur->role) {
+            $role = $ur?->role?->nama_role;
+
+            // Memeriksa hak akses pengguna
+            if (!in_array($role, ['admin', 'customer', 'nailist'], true)) {
                 Auth::logout();
 
                 $request->session()->invalidate();
@@ -56,11 +59,35 @@ class LoginController extends Controller
                 ]);
             }
 
+            // Memeriksa akun Nailist
+            if ($role === 'nailist') {
+                $nailist = Auth::user()->nailist;
+
+                if (!$nailist || !$nailist->status_aktif) {
+                    Auth::logout();
+
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    return back()->withErrors([
+                        'email' => 'Akun Nailist tidak aktif atau belum terhubung dengan data Nailist.'
+                    ]);
+                }
+            }
+
             session([
-                'user_role' => $ur->role->nama_role
+                'user_role' => $role
             ]);
 
             $this->clearLoginAttempts($request);
+
+            // Nailist diarahkan ke dashboard
+            if ($role === 'nailist') {
+                $request->session()->forget('url.intended');
+
+                return redirect()->route('home')
+                    ->with('success', 'Login berhasil!');
+            }
 
             return redirect()->intended('/home')
                 ->with('success', 'Login berhasil!');

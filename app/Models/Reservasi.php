@@ -33,6 +33,7 @@ class Reservasi extends Model
         ];
     }
 
+    // Relasi dengan Customer
     public function user()
     {
         return $this->belongsTo(
@@ -41,6 +42,7 @@ class Reservasi extends Model
         );
     }
 
+    // Relasi dengan Nailist
     public function nailist()
     {
         return $this->belongsTo(
@@ -49,6 +51,7 @@ class Reservasi extends Model
         );
     }
 
+    // Relasi dengan jadwal Nailist
     public function jadwal()
     {
         return $this->belongsTo(
@@ -57,6 +60,7 @@ class Reservasi extends Model
         );
     }
 
+    // Relasi detail reservasi (T1)
     public function detail()
     {
         return $this->hasMany(
@@ -65,7 +69,7 @@ class Reservasi extends Model
         );
     }
 
-    // Relasi ke pembayaran
+    // Relasi pembayaran (T3)
     public function pembayaran()
     {
         return $this->hasMany(
@@ -74,7 +78,7 @@ class Reservasi extends Model
         );
     }
 
-    // Relasi dengan admin yang melakukan konfirmasi
+    // Relasi dengan Admin yang melakukan konfirmasi (T2)
     public function konfirmator()
     {
         return $this->belongsTo(
@@ -83,7 +87,7 @@ class Reservasi extends Model
         );
     }
 
-    // Relasi dengan pengguna yang mengubah status
+    // Relasi dengan pengguna yang mengubah status (T2)
     public function pengubahStatus()
     {
         return $this->belongsTo(
