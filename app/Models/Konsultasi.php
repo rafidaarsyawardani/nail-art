@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Konsultasi extends Model
 {
-    protected $table = 'konsultasis';
+    protected $table = 'konsultasi';
 
     protected $fillable = [
         'user_id',
