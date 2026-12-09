@@ -27,16 +27,11 @@ class ReservasiController extends Controller
 
         // Customer hanya melihat reservasi miliknya
         if ($role === 'customer') {
-
-            $query->where(
-                'user_id',
-                $request->user()->id
-            );
+            $query->where('user_id', $request->user()->id);
         }
 
         // Nailist hanya melihat reservasi yang ditugaskan
         elseif ($role === 'nailist') {
-
             $nailist = $request->user()->nailist;
 
             abort_unless(
@@ -45,10 +40,7 @@ class ReservasiController extends Controller
                 'Akses ditolak.'
             );
 
-            $query->where(
-                'nailist_id',
-                $nailist->id
-            );
+            $query->where('nailist_id', $nailist->id);
         }
 
         // Admin dapat melihat seluruh reservasi
@@ -207,7 +199,7 @@ class ReservasiController extends Controller
     {
         $data = $request->validate([
             'konsultasi_id' =>
-                'nullable|integer|min:1|exists:konsultasis,id',
+                'nullable|integer|min:1|exists:konsultasi,id',
 
             'layanan_id' =>
                 'required|integer|exists:layanan,id',
@@ -496,9 +488,9 @@ class ReservasiController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        return view('reservasi.show', compact(
-            'reservasi',
-            'role'
-        ));
+        return view('reservasi.show', [
+            'reservasi' => $reservasi,
+            'role' => $role,
+        ]);
     }
 }

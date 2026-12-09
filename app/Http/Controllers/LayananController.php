@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Layanan;
@@ -12,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 
 class LayananController extends Controller
 {
+    // Menampilkan daftar layanan
     public function index(Request $request)
     {
         $filter = $request->validate([
@@ -48,26 +48,29 @@ class LayananController extends Controller
 
         $kategori = KategoriLayanan::orderBy('nama_kategori')->get();
 
-        return view('layanan.index', compact(
-            'data',
-            'cari',
-            'kategori',
-            'kategoriId',
-            'role'
-        ));
+        return view('layanan.index', [
+            'data' => $data,
+            'cari' => $cari,
+            'kategori' => $kategori,
+            'kategoriId' => $kategoriId,
+            'role' => $role,
+        ]);
     }
 
+    // Menampilkan form tambah layanan
     public function create()
     {
         $kategori = KategoriLayanan::orderBy('nama_kategori')->get();
+
         $layanan = new Layanan();
 
-        return view('layanan.create', compact(
-            'kategori',
-            'layanan'
-        ));
+        return view('layanan.create', [
+            'kategori' => $kategori,
+            'layanan' => $layanan,
+        ]);
     }
 
+    // Menyimpan layanan baru
     public function store(Request $request)
     {
         $data = $this->validasi($request);
@@ -92,6 +95,7 @@ class LayananController extends Controller
             ->with('success', 'Layanan berhasil ditambahkan.');
     }
 
+    // Menampilkan detail layanan
     public function show(Request $request, string $id)
     {
         $layanan = Layanan::with('kategori')->findOrFail($id);
@@ -102,21 +106,25 @@ class LayananController extends Controller
             abort(404);
         }
 
-        return view('layanan.show', compact('layanan'));
+        return view('layanan.show', [
+            'layanan' => $layanan,
+        ]);
     }
 
+    // Menampilkan form edit layanan
     public function edit(string $id)
     {
         $layanan = Layanan::findOrFail($id);
 
         $kategori = KategoriLayanan::orderBy('nama_kategori')->get();
 
-        return view('layanan.edit', compact(
-            'layanan',
-            'kategori'
-        ));
+        return view('layanan.edit', [
+            'layanan' => $layanan,
+            'kategori' => $kategori,
+        ]);
     }
 
+    // Memperbarui layanan
     public function update(Request $request, string $id)
     {
         $layanan = Layanan::findOrFail($id);
@@ -149,6 +157,7 @@ class LayananController extends Controller
             ->with('success', 'Layanan berhasil diubah.');
     }
 
+    // Menghapus layanan
     public function destroy(string $id)
     {
         $layanan = Layanan::findOrFail($id);
@@ -186,6 +195,7 @@ class LayananController extends Controller
             ->with('success', 'Layanan berhasil dihapus.');
     }
 
+    // Validasi input layanan
     private function validasi(Request $request)
     {
         $data = $request->validate([
@@ -230,6 +240,7 @@ class LayananController extends Controller
         return $data;
     }
 
+    // Menyimpan gambar layanan
     private function simpanGambar(Request $request)
     {
         $path = $request->file('gambar')

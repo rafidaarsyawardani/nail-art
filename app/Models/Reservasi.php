@@ -90,7 +90,7 @@ class Reservasi extends Model
         );
     }
 
-    // Admin yang melakukan konfirmasi
+    // Admin yang melakukan konfirmasi (T2)
     public function konfirmator()
     {
         return $this->belongsTo(

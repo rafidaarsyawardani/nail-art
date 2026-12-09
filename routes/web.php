@@ -2,9 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\ReservasiController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\NailistController;
 use App\Http\Controllers\KategoriLayananController;
 use App\Http\Controllers\KonfirmasiReservasiController;
@@ -12,10 +14,14 @@ use App\Http\Controllers\JadwalNailistController;
 use App\Http\Controllers\PembatalanController;
 use App\Http\Controllers\KonsultasiController;
 use App\Http\Controllers\ReportController;
-use App\Http\Controllers\PaymentController;
 
-// Halaman utama
+
+// ==================================================
+// HALAMAN UTAMA
+// ==================================================
+
 Route::get('/', function () {
+
     if (
         Auth::check() &&
         in_array(session('user_role'), ['admin', 'nailist'], true)
@@ -26,17 +32,33 @@ Route::get('/', function () {
     return view('guest.index');
 });
 
-// Autentikasi
+
+// ==================================================
+// AUTENTIKASI
+// ==================================================
+
 Auth::routes();
 
-// Dashboard
+
+// ==================================================
+// DASHBOARD
+// ==================================================
+
 Route::get('/home', [HomeController::class, 'index'])
     ->middleware(['auth', 'role:admin,customer,nailist'])
     ->name('home');
 
-// Katalog layanan publik
+
+// ==================================================
+// KATALOG LAYANAN PUBLIK
+// ==================================================
+
 Route::get('/layanan', [LayananController::class, 'index'])
     ->name('layanan.index');
+
+Route::get('/layanan/{id}', [LayananController::class, 'show'])
+    ->whereNumber('id')
+    ->name('layanan.show');
 
 
 // ==================================================
@@ -59,11 +81,12 @@ Route::middleware(['auth', 'role:nailist'])->group(function () {
         ->whereNumber('id')
         ->name('nailist.reservasi.show');
 
-    // T5 - Memberikan respons konsultasi
+    // Memberikan respons konsultasi
     Route::patch('/konsultasi/{id}/respond',
         [KonsultasiController::class, 'respond'])
         ->whereNumber('id')
         ->name('konsultasi.respond');
+
 });
 
 
@@ -77,19 +100,25 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('layanan', LayananController::class)
         ->except(['index', 'show']);
 
+
     // M2 - CRUD Master Kategori Layanan
     Route::resource('kategori-layanan', KategoriLayananController::class)
         ->parameters([
             'kategori-layanan' => 'kategori_layanan'
         ]);
 
+
     // M3 - CRUD Master Nailist
     Route::resource('nailist', NailistController::class);
+
 
     // T2 - Pengelolaan jadwal Nailist
     Route::resource('jadwal-nailist', JadwalNailistController::class)
         ->except(['show'])
-        ->parameters(['jadwal-nailist' => 'id']);
+        ->parameters([
+            'jadwal-nailist' => 'id'
+        ]);
+
 
     // T2 - Konfirmasi reservasi
     Route::patch('/reservasi/{id}/konfirmasi',
@@ -112,22 +141,26 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->whereNumber('id')
         ->name('reservasi.selesai');
 
-    // T3 - Pembayaran
+
+    // T3 - Pengelolaan pembayaran Admin
     Route::get('/pembayaran',
         [PaymentController::class, 'index'])
         ->name('pembayaran.index');
 
+    // Verifikasi pembayaran DP
     Route::patch('/pembayaran/{id}/verifikasi-dp',
         [PaymentController::class, 'verifikasiDp'])
         ->whereNumber('id')
         ->name('pembayaran.verifikasi-dp');
 
+    // Pencatatan pelunasan
     Route::post('/reservasi/{id}/pelunasan',
         [PaymentController::class, 'catatPelunasan'])
         ->whereNumber('id')
         ->name('pembayaran.pelunasan');
 
-    // T4 - Pembatalan
+
+    // T4 - Pembatalan reservasi
     Route::get('/pembatalan',
         [PembatalanController::class, 'index'])
         ->name('pembatalan.index');
@@ -147,25 +180,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->whereNumber('id')
         ->name('pembatalan.reject');
 
+
     // Laporan Query Builder
     Route::get('/laporan/layanan-terlaris',
         [ReportController::class, 'layananTerlaris'])
         ->name('reports.layanan-terlaris');
 
+
     Route::get('/uji-admin', function () {
         return 'Halaman khusus Admin';
     });
+
 });
-
-
-// ==================================================
-// DETAIL LAYANAN PUBLIK
-// ==================================================
-
-Route::get('/layanan/{id}',
-    [LayananController::class, 'show'])
-    ->whereNumber('id')
-    ->name('layanan.show');
 
 
 // ==================================================
@@ -183,6 +209,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         [ReservasiController::class, 'store'])
         ->name('reservasi.store');
 
+
     // T3 - Pembayaran DP
     Route::get('/reservasi/{id}/pembayaran/dp',
         [PaymentController::class, 'createDp'])
@@ -194,9 +221,11 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         ->whereNumber('id')
         ->name('pembayaran.dp.store');
 
+    // Riwayat pembayaran Customer
     Route::get('/riwayat-pembayaran',
         [PaymentController::class, 'riwayat'])
         ->name('pembayaran.riwayat');
+
 
     // T4 - Pengajuan pembatalan
     Route::get('/reservasi/{id}/pembatalan/create',
@@ -208,6 +237,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         [PembatalanController::class, 'store'])
         ->whereNumber('id')
         ->name('pembatalan.store');
+
 
     // T5 - Pengajuan konsultasi
     Route::get('/konsultasi/create',
@@ -223,9 +253,11 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         ->whereNumber('id')
         ->name('konsultasi.complete');
 
+
     Route::get('/uji-customer', function () {
         return 'Halaman khusus Customer';
     });
+
 });
 
 
@@ -235,18 +267,22 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
 Route::middleware(['auth', 'role:admin,customer'])->group(function () {
 
+    // Daftar reservasi
     Route::get('/reservasi',
         [ReservasiController::class, 'index'])
         ->name('reservasi.index');
 
+    // Detail reservasi
     Route::get('/reservasi/{id}',
         [ReservasiController::class, 'show'])
         ->whereNumber('id')
         ->name('reservasi.show');
 
+
     Route::get('/uji-bersama', function () {
         return 'Halaman Admin dan Customer';
     });
+
 });
 
 
@@ -273,4 +309,5 @@ Route::middleware(['auth', 'role:admin,customer,nailist'])->group(function () {
         ->whereNumber('id')
         ->where('jenis', 'kondisi|referensi')
         ->name('konsultasi.foto');
+
 });

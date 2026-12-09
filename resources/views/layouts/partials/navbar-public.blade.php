@@ -1,3 +1,4 @@
+
 <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
     <div class="container">
 
@@ -43,6 +44,16 @@
                         Reservasi
                     </a>
                 </li>
+
+                {{-- Riwayat Reservasi khusus Customer --}}
+                @if(auth()->check() && session('user_role') === 'customer')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('reservasi.index') || request()->routeIs('reservasi.show') ? 'active' : '' }}"
+                           href="{{ route('reservasi.index') }}">
+                            Riwayat Reservasi
+                        </a>
+                    </li>
+                @endif
 
                 @if(Route::has('konsultasi.index'))
                     <li class="nav-item">
@@ -98,13 +109,6 @@
                                 </a>
                             </li>
 
-                            <li>
-                                <a class="dropdown-item"
-                                   href="{{ route('reservasi.index') }}">
-                                    Riwayat Reservasi
-                                </a>
-                            </li>
-
                             <li><hr class="dropdown-divider"></li>
 
                             <li>
@@ -115,7 +119,6 @@
                                             class="dropdown-item text-danger">
                                         Keluar
                                     </button>
-
                                 </form>
                             </li>
 

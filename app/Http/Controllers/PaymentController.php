@@ -19,19 +19,14 @@ class PaymentController extends Controller
             ->where('user_id', Auth::id())
             ->findOrFail($id);
 
-        if (!in_array($reservasi->status, [
-            'pending',
-            'confirmed'
-        ], true)) {
+        if (!in_array($reservasi->status, ['pending', 'confirmed'], true)) {
             return redirect()
                 ->route('reservasi.show', $id)
                 ->with('error', 'Reservasi tidak dapat melakukan pembayaran DP.');
         }
 
-        // Menghitung DP sebesar 50%
         $dp = (int) ceil($reservasi->total_harga * 0.5);
 
-        // Memeriksa pengajuan DP sebelumnya
         $pembayaranDp = $reservasi->pembayaran
             ->firstWhere('jenis_pembayaran', 'dp');
 
@@ -41,10 +36,10 @@ class PaymentController extends Controller
                 ->with('error', 'Pengajuan pembayaran DP sudah tersedia.');
         }
 
-        return view('pembayaran.dp', compact(
-            'reservasi',
-            'dp'
-        ));
+        return view('pembayaran.dp', [
+            'reservasi' => $reservasi,
+            'dp' => $dp,
+        ]);
     }
 
     // Menyimpan pembayaran DP Customer
@@ -57,28 +52,21 @@ class PaymentController extends Controller
                 'mimes:jpg,jpeg,png',
                 'max:2048',
             ],
-
             'metode_pembayaran' => [
                 'required',
                 'in:qris,transfer_bank',
             ],
-
         ], [
             'bukti_pembayaran.required' =>
                 'Bukti pembayaran wajib diunggah.',
-
             'bukti_pembayaran.image' =>
                 'Bukti pembayaran harus berupa gambar.',
-
             'bukti_pembayaran.mimes' =>
                 'Format gambar harus JPG, JPEG, atau PNG.',
-
             'bukti_pembayaran.max' =>
                 'Ukuran gambar maksimal 2 MB.',
-
             'metode_pembayaran.required' =>
                 'Metode pembayaran wajib dipilih.',
-
             'metode_pembayaran.in' =>
                 'Metode pembayaran tidak valid.',
         ]);
@@ -86,14 +74,12 @@ class PaymentController extends Controller
         $path = null;
 
         try {
-
             DB::transaction(function () use (
                 $request,
                 $id,
                 $data,
                 &$path
             ) {
-
                 // Customer hanya dapat membayar reservasi sendiri
                 $reservasi = Reservasi::where(
                     'user_id',
@@ -109,7 +95,7 @@ class PaymentController extends Controller
                 ], true)) {
                     throw ValidationException::withMessages([
                         'reservasi' =>
-                            'Reservasi tidak dapat melakukan pembayaran DP.'
+                            'Reservasi tidak dapat melakukan pembayaran DP.',
                     ]);
                 }
 
@@ -121,7 +107,7 @@ class PaymentController extends Controller
                 if ($sudahAda) {
                     throw ValidationException::withMessages([
                         'pembayaran' =>
-                            'Pembayaran DP sudah diajukan.'
+                            'Pembayaran DP sudah diajukan.',
                     ]);
                 }
 
@@ -137,7 +123,7 @@ class PaymentController extends Controller
                 if (!$path) {
                     throw ValidationException::withMessages([
                         'bukti_pembayaran' =>
-                            'Bukti pembayaran gagal disimpan.'
+                            'Bukti pembayaran gagal disimpan.',
                     ]);
                 }
 
@@ -152,10 +138,8 @@ class PaymentController extends Controller
                     'status' => 'menunggu',
                 ]);
             });
-
         } catch (\Throwable $e) {
-
-            // Menghapus file apabila penyimpanan transaksi gagal
+            // Menghapus file apabila transaksi gagal
             if ($path) {
                 Storage::disk('public')->delete($path);
             }
@@ -187,7 +171,6 @@ class PaymentController extends Controller
             $data,
             $reservasiId
         ) {
-
             // Mengunci reservasi terlebih dahulu
             $reservasi = Reservasi::lockForUpdate()
                 ->findOrFail($reservasiId);
@@ -204,7 +187,7 @@ class PaymentController extends Controller
             if ($pembayaran->jenis_pembayaran !== 'dp') {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'Transaksi ini bukan pembayaran DP.'
+                        'Transaksi ini bukan pembayaran DP.',
                 ]);
             }
 
@@ -212,15 +195,15 @@ class PaymentController extends Controller
             if ($pembayaran->status !== 'menunggu') {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'Pembayaran sudah diproses.'
+                        'Pembayaran sudah diproses.',
                 ]);
             }
 
-            // Memastikan pembayaran berasal dari Customer terkait
+            // Memastikan pembayaran milik Customer terkait
             if ($pembayaran->user_id != $reservasi->user_id) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'Data pembayaran tidak sesuai dengan reservasi.'
+                        'Data pembayaran tidak sesuai dengan reservasi.',
                 ]);
             }
 
@@ -231,7 +214,7 @@ class PaymentController extends Controller
             ], true)) {
                 throw ValidationException::withMessages([
                     'reservasi' =>
-                        'Reservasi tidak dalam status yang sesuai.'
+                        'Reservasi tidak dalam status yang sesuai.',
                 ]);
             }
 
@@ -243,7 +226,7 @@ class PaymentController extends Controller
             if ($pembayaran->nominal != $nominalDp) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'Nominal pembayaran DP tidak sesuai.'
+                        'Nominal pembayaran DP tidak sesuai.',
                 ]);
             }
 
@@ -256,7 +239,7 @@ class PaymentController extends Controller
             if ($dpTerverifikasi) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'DP reservasi ini sudah terverifikasi.'
+                        'DP reservasi ini sudah terverifikasi.',
                 ]);
             }
 
@@ -290,11 +273,9 @@ class PaymentController extends Controller
                 'required',
                 'in:tunai,qris,transfer_bank',
             ],
-
         ], [
             'metode_pembayaran.required' =>
                 'Metode pembayaran wajib dipilih.',
-
             'metode_pembayaran.in' =>
                 'Metode pembayaran tidak valid.',
         ]);
@@ -304,7 +285,6 @@ class PaymentController extends Controller
             $id,
             $data
         ) {
-
             $reservasi = Reservasi::lockForUpdate()
                 ->findOrFail($id);
 
@@ -312,7 +292,7 @@ class PaymentController extends Controller
             if ($reservasi->status !== 'completed') {
                 throw ValidationException::withMessages([
                     'reservasi' =>
-                        'Pelunasan hanya dapat dilakukan setelah nail art selesai.'
+                        'Pelunasan hanya dapat dilakukan setelah nail art selesai.',
                 ]);
             }
 
@@ -325,7 +305,7 @@ class PaymentController extends Controller
             if (!$dpTerverifikasi) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'DP belum diverifikasi oleh Admin.'
+                        'DP belum diverifikasi oleh Admin.',
                 ]);
             }
 
@@ -339,7 +319,7 @@ class PaymentController extends Controller
             ) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'Reservasi sudah lunas.'
+                        'Reservasi sudah lunas.',
                 ]);
             }
 
@@ -351,7 +331,7 @@ class PaymentController extends Controller
             if ($sudahLunas) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'Pelunasan sudah pernah dicatat.'
+                        'Pelunasan sudah pernah dicatat.',
                 ]);
             }
 
@@ -390,9 +370,9 @@ class PaymentController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('pembayaran.riwayat', compact(
-            'pembayaran'
-        ));
+        return view('pembayaran.riwayat', [
+            'pembayaran' => $pembayaran,
+        ]);
     }
 
     // Menampilkan halaman pembayaran Admin
@@ -401,7 +381,7 @@ class PaymentController extends Controller
         // Pengajuan DP yang menunggu verifikasi
         $pengajuanDp = Pembayaran::with([
             'user',
-            'reservasi'
+            'reservasi',
         ])
             ->where('jenis_pembayaran', 'dp')
             ->where('status', 'menunggu')
@@ -417,7 +397,7 @@ class PaymentController extends Controller
         // Reservasi selesai yang belum lunas
         $reservasiBelumLunas = Reservasi::with([
             'user',
-            'pembayaran'
+            'pembayaran',
         ])
             ->where('status', 'completed')
             ->where('status_pembayaran', '!=', 'lunas')
@@ -427,9 +407,9 @@ class PaymentController extends Controller
             })
             ->get();
 
-        return view('pembayaran.index', compact(
-            'pengajuanDp',
-            'reservasiBelumLunas'
-        ));
+        return view('pembayaran.index', [
+            'pengajuanDp' => $pengajuanDp,
+            'reservasiBelumLunas' => $reservasiBelumLunas,
+        ]);
     }
 }
