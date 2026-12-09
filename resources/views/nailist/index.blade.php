@@ -1,5 +1,6 @@
-
 @extends('layouts.app')
+
+@section('title', 'Data Master Nailist')
 
 @section('content')
 <div class="container">
@@ -7,7 +8,7 @@
     <div class="text-center mb-4">
         <h2>Data Master Nailist</h2>
         <p class="text-muted">
-            Kelola data nailist dan spesialisasinya
+            Kelola data nailist, spesialisasi, dan akun login.
         </p>
     </div>
 
@@ -78,7 +79,9 @@
                             <th>No</th>
                             <th>Nama Nailist</th>
                             <th>Spesialisasi</th>
-                            <th>Status</th>
+                            <th>Email</th>
+                            <th>Status Nailist</th>
+                            <th>Status Akun</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -100,6 +103,12 @@
                                     {{ $item->spesialisasi ?? '-' }}
                                 </td>
 
+                                {{-- Email akun login --}}
+                                <td>
+                                    {{ $item->user?->email ?? '-' }}
+                                </td>
+
+                                {{-- Status master nailist --}}
                                 <td>
                                     @if($item->status_aktif)
                                         <span class="badge bg-success">
@@ -112,6 +121,36 @@
                                     @endif
                                 </td>
 
+                                {{-- Status akun login --}}
+                                <td>
+                                    @if(!$item->user)
+
+                                        <span class="badge bg-warning text-dark">
+                                            Belum Terhubung
+                                        </span>
+
+                                    @elseif($item->user->userRole?->role?->nama_role !== 'nailist')
+
+                                        <span class="badge bg-danger">
+                                            Role Tidak Sesuai
+                                        </span>
+
+                                    @elseif($item->status_aktif)
+
+                                        <span class="badge bg-success">
+                                            Aktif
+                                        </span>
+
+                                    @else
+
+                                        <span class="badge bg-secondary">
+                                            Nonaktif
+                                        </span>
+
+                                    @endif
+                                </td>
+
+                                {{-- Tombol aksi --}}
                                 <td>
                                     <div class="d-flex flex-wrap gap-2">
 
@@ -127,7 +166,7 @@
 
                                         <form action="{{ route('nailist.destroy', $item->id) }}"
                                               method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus nailist ini?')">
+                                              onsubmit="return confirm('Yakin ingin menghapus nailist beserta akun loginnya?')">
 
                                             @csrf
                                             @method('DELETE')
@@ -146,7 +185,7 @@
                         @empty
 
                             <tr>
-                                <td colspan="5"
+                                <td colspan="7"
                                     class="text-center text-muted">
                                     Data nailist tidak ditemukan.
                                 </td>
