@@ -126,16 +126,17 @@
                 </a>
             @endif
 
-            @if(Route::has('laporan.index'))
+            {{-- Menu Laporan --}}
+            @if(Route::has('reports.layanan-terlaris'))
 
                 <div class="sidebar-heading">LAPORAN</div>
 
-                <a href="{{ route('laporan.index') }}"
+                <a href="{{ route('reports.layanan-terlaris') }}"
                    class="nav-link sidebar-link
-                   {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                   {{ request()->routeIs('reports.*') ? 'active' : '' }}">
 
                     <i class="bi bi-bar-chart"></i>
-                    Laporan
+                    Laporan Penjualan Nail Art Studio
 
                 </a>
 
