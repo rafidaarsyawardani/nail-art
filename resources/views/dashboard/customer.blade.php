@@ -78,7 +78,7 @@
 
             <div class="col-md-5">
 
-                <img src="{{ asset('images/dashboard-nail.jpg') }}"
+                <img src="{{ asset('images/login-nail.jpg') }}"
                      class="customer-booking-image"
                      alt="Koleksi nail art studio">
 
