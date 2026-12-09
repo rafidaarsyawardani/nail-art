@@ -76,12 +76,20 @@
                                     </a>
                                 </li>
 
+                            
                             <!-- Menu khusus Admin -->
                             @elseif(session('user_role') === 'admin')
 
                                 <li class="nav-item">
                                     <a class="nav-link"
-                                       href="{{ route('reservasi.index') }}">
+                                    href="{{ route('nailist.index') }}">
+                                        Data Nailist
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                    href="{{ route('reservasi.index') }}">
                                         Daftar Reservasi
                                     </a>
                                 </li>

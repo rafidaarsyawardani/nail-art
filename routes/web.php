@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\ReservasiController;
+use App\Http\Controllers\NailistController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -29,6 +30,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // CRUD Master Layanan (M1)
     Route::resource('layanan', LayananController::class)
         ->except(['index', 'show']);
+
+    // CRUD Master Nailist (M3)
+    Route::resource('nailist', NailistController::class);
 
     Route::get('/uji-admin', function () {
         return 'Halaman khusus Admin';
