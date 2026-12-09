@@ -282,8 +282,8 @@
 
     @endif
 
-    {{-- Aksi khusus admin --}}
-    @if(session('user_role') === 'admin')
+    {{-- Aksi khusus Admin --}}
+    @if($role === 'admin')
 
         @if(in_array($reservasi->status, [
             'pending',
@@ -386,8 +386,8 @@
 
     @endif
 
-    {{-- Informasi khusus customer --}}
-    @if(session('user_role') === 'customer')
+    {{-- Informasi khusus Customer --}}
+    @if($role === 'customer')
 
         @switch($reservasi->status)
 
@@ -435,8 +435,58 @@
 
     @endif
 
-    {{-- Tombol kembali --}}
-    <a href="{{ route('reservasi.index') }}"
+    {{-- Informasi khusus Nailist --}}
+    @if($role === 'nailist')
+
+        @switch($reservasi->status)
+
+            @case('pending')
+                <div class="alert alert-warning">
+                    Reservasi ini masih menunggu konfirmasi Admin.
+                </div>
+                @break
+
+            @case('confirmed')
+                <div class="alert alert-success">
+                    Reservasi telah dikonfirmasi.
+                    Persiapkan layanan sesuai jadwal dan rincian reservasi.
+                </div>
+                @break
+
+            @case('in_progress')
+                <div class="alert alert-info">
+                    Reservasi sedang dalam proses pengerjaan.
+                </div>
+                @break
+
+            @case('completed')
+                <div class="alert alert-success">
+                    Pengerjaan reservasi telah selesai.
+                </div>
+                @break
+
+            @case('rejected')
+                <div class="alert alert-danger">
+                    Reservasi ini telah ditolak oleh Admin.
+                </div>
+                @break
+
+            @case('cancelled')
+                <div class="alert alert-secondary">
+                    Reservasi ini telah dibatalkan.
+                </div>
+                @break
+
+        @endswitch
+
+    @endif
+
+    {{-- Tombol kembali sesuai role --}}
+    <a href="{{ route(
+        $role === 'nailist'
+            ? 'nailist.reservasi.index'
+            : 'reservasi.index'
+    ) }}"
        class="btn btn-secondary">
         Kembali
     </a>
@@ -444,7 +494,7 @@
 </div>
 
 {{-- Modal penolakan reservasi --}}
-@if(session('user_role') === 'admin' &&
+@if($role === 'admin' &&
     $reservasi->status === 'pending')
 
     <div class="modal fade"

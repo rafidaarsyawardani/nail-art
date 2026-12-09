@@ -9,9 +9,13 @@
                 align-items-center mb-4">
 
         <h2>
-            {{ $role === 'admin'
-                ? 'Daftar Reservasi Customer'
-                : 'Riwayat Reservasi Saya' }}
+            @if($role === 'admin')
+                Daftar Reservasi Customer
+            @elseif($role === 'nailist')
+                Reservasi Saya
+            @else
+                Riwayat Reservasi Saya
+            @endif
         </h2>
 
         @if($role === 'customer')
@@ -39,7 +43,7 @@
                         <tr>
                             <th>No</th>
 
-                            @if($role === 'admin')
+                            @if(in_array($role, ['admin', 'nailist'], true))
                                 <th>Customer</th>
                             @endif
 
@@ -60,7 +64,7 @@
                                     {{ $data->firstItem() + $loop->index }}
                                 </td>
 
-                                @if($role === 'admin')
+                                @if(in_array($role, ['admin', 'nailist'], true))
                                     <td>{{ $item->user->name }}</td>
                                 @endif
 
@@ -135,7 +139,12 @@
                                 </td>
 
                                 <td>
-                                    <a href="{{ route('reservasi.show', $item->id) }}"
+                                    <a href="{{ route(
+                                        $role === 'nailist'
+                                            ? 'nailist.reservasi.show'
+                                            : 'reservasi.show',
+                                        $item->id
+                                    ) }}"
                                        class="btn btn-outline-primary btn-sm">
                                         Detail
                                     </a>
@@ -144,9 +153,15 @@
 
                         @empty
                             <tr>
-                                <td colspan="{{ $role === 'admin' ? 8 : 7 }}"
+                                <td colspan="{{ in_array($role, ['admin', 'nailist'], true) ? 8 : 7 }}"
                                     class="text-center">
-                                    Belum ada reservasi.
+
+                                    @if($role === 'nailist')
+                                        Belum ada reservasi yang ditugaskan kepada Anda.
+                                    @else
+                                        Belum ada reservasi.
+                                    @endif
+
                                 </td>
                             </tr>
                         @endforelse

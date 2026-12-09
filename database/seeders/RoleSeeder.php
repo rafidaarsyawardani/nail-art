@@ -16,5 +16,9 @@ class RoleSeeder extends Seeder
         Role::firstOrCreate([
             'nama_role' => 'customer'
         ]);
+
+        Role::firstOrCreate([
+            'nama_role' => 'nailist'
+        ]);
     }
 }

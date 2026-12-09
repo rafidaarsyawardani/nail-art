@@ -23,11 +23,34 @@ class ReservasiController extends Controller
             'jadwal'
         ])->latest();
 
+        // Customer hanya melihat reservasi miliknya
         if ($role === 'customer') {
             $query->where(
                 'user_id',
                 $request->user()->id
             );
+        }
+
+        // Nailist hanya melihat reservasi yang ditugaskan
+        elseif ($role === 'nailist') {
+
+            $nailist = $request->user()->nailist;
+
+            abort_unless(
+                $nailist && $nailist->status_aktif,
+                403,
+                'Akses ditolak.'
+            );
+
+            $query->where(
+                'nailist_id',
+                $nailist->id
+            );
+        }
+
+        // Admin dapat melihat semua reservasi
+        elseif ($role !== 'admin') {
+            abort(403, 'Akses ditolak.');
         }
 
         $data = $query->paginate(10);
@@ -245,6 +268,8 @@ class ReservasiController extends Controller
 
     public function show(Request $request, string $id)
     {
+        $role = session('user_role');
+
         $reservasi = Reservasi::with([
             'user',
             'nailist',
@@ -252,13 +277,36 @@ class ReservasiController extends Controller
             'detail.layanan'
         ])->findOrFail($id);
 
-        if (
-            session('user_role') === 'customer' &&
-            $reservasi->user_id != $request->user()->id
-        ) {
+        // Customer hanya dapat melihat reservasi miliknya
+        if ($role === 'customer') {
+
+            if ($reservasi->user_id != $request->user()->id) {
+                abort(403, 'Akses ditolak.');
+            }
+        }
+
+        // Nailist hanya dapat melihat reservasi yang ditugaskan
+        elseif ($role === 'nailist') {
+
+            $nailist = $request->user()->nailist;
+
+            if (
+                !$nailist ||
+                !$nailist->status_aktif ||
+                $reservasi->nailist_id != $nailist->id
+            ) {
+                abort(403, 'Akses ditolak.');
+            }
+        }
+
+        // Admin dapat melihat semua detail reservasi
+        elseif ($role !== 'admin') {
             abort(403, 'Akses ditolak.');
         }
 
-        return view('reservasi.show', compact('reservasi'));
+        return view('reservasi.show', compact(
+            'reservasi',
+            'role'
+        ));
     }
 }

@@ -36,6 +36,15 @@ class User extends Authenticatable
         return $this->hasOne(UserRole::class);
     }
 
+    // Relasi dengan data master Nailist
+    public function nailist()
+    {
+        return $this->hasOne(
+            Nailist::class,
+            'user_id'
+        );
+    }
+
     // Riwayat pembayaran yang dilakukan customer
     public function pembayaran()
     {

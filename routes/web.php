@@ -13,7 +13,7 @@ use App\Http\Controllers\JadwalNailistController;
 // Halaman utama
 Route::get('/', function () {
     if (Auth::check() &&
-        session('user_role') === 'admin') {
+        in_array(session('user_role'), ['admin', 'nailist'], true)) {
         return redirect()->route('home');
     }
 
@@ -23,14 +23,36 @@ Route::get('/', function () {
 // Autentikasi
 Auth::routes();
 
-// Dashboard Admin dan Customer
+// Dashboard Admin, Customer, dan Nailist
 Route::get('/home', [HomeController::class, 'index'])
-    ->middleware(['auth', 'role:admin,customer'])
+    ->middleware(['auth', 'role:admin,customer,nailist'])
     ->name('home');
 
 // Katalog layanan untuk semua pengguna
 Route::get('/layanan', [LayananController::class, 'index'])
     ->name('layanan.index');
+
+// Khusus Nailist
+Route::middleware(['auth', 'role:nailist'])->group(function () {
+
+    Route::get('/uji-nailist', function () {
+        return 'Halaman khusus Nailist';
+    });
+
+    // Daftar reservasi Nailist
+    Route::get('/nailist/reservasi', [
+        ReservasiController::class,
+        'index'
+    ])->name('nailist.reservasi.index');
+
+    // Detail reservasi Nailist
+    Route::get('/nailist/reservasi/{id}', [
+        ReservasiController::class,
+        'show'
+    ])->whereNumber('id')
+      ->name('nailist.reservasi.show');
+
+});
 
 // Khusus Admin
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -73,7 +95,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->whereNumber('id')
         ->name('reservasi.selesai');
 
-    // T2 - Pengelolaan jadwal nailist
+    // T2 - Pengelolaan jadwal Nailist
     Route::resource('jadwal-nailist', JadwalNailistController::class)
         ->except(['show'])
         ->parameters(['jadwal-nailist' => 'id']);
