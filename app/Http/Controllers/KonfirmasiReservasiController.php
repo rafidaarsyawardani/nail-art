@@ -147,12 +147,29 @@ class KonfirmasiReservasiController extends Controller
             $reservasi = Reservasi::lockForUpdate()
                 ->findOrFail($id);
 
+            // Memastikan reservasi sudah dikonfirmasi
             if ($reservasi->status !== 'confirmed') {
                 throw ValidationException::withMessages([
                     'reservasi' => 'Reservasi belum dikonfirmasi.'
                 ]);
             }
 
+            // Memastikan DP sudah diverifikasi admin
+            $dpTerverifikasi = $reservasi->pembayaran()
+                ->where('jenis_pembayaran', 'dp')
+                ->where('status', 'terverifikasi')
+                ->exists();
+
+            if (
+                !$dpTerverifikasi ||
+                $reservasi->status_pembayaran !== 'dp_terbayar'
+            ) {
+                throw ValidationException::withMessages([
+                    'pembayaran' => 'Pengerjaan belum dapat dimulai karena DP belum dibayar atau belum diverifikasi admin.'
+                ]);
+            }
+
+            // Memperbarui status pengerjaan
             $reservasi->update([
                 'status' => 'in_progress',
                 'status_diubah_oleh' => $request->user()->id,
@@ -165,7 +182,6 @@ class KonfirmasiReservasiController extends Controller
             'Pengerjaan reservasi berhasil dimulai.'
         );
     }
-
     // Menyelesaikan pengerjaan
     public function selesai(Request $request, string $id)
     {

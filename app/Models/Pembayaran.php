@@ -17,6 +17,8 @@ class Pembayaran extends Model
         'diverifikasi_oleh',
         'waktu_verifikasi',
         'catatan_admin',
+        'metode_pembayaran',
+        'dicatat_oleh'
     ];
 
     protected function casts(): array
@@ -51,6 +53,15 @@ class Pembayaran extends Model
         return $this->belongsTo(
             User::class,
             'diverifikasi_oleh'
+        );
+    }
+
+    // Admin yang mencatat pelunasan
+    public function pencatat()
+    {
+        return $this->belongsTo(
+            User::class,
+            'dicatat_oleh'
         );
     }
 }

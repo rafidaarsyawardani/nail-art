@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\ReservasiController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\NailistController;
 use App\Http\Controllers\KategoriLayananController;
 use App\Http\Controllers\KonfirmasiReservasiController;
@@ -76,6 +77,26 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('jadwal-nailist', JadwalNailistController::class)
         ->except(['show'])
         ->parameters(['jadwal-nailist' => 'id']);
+
+        // T3 - Verifikasi pembayaran DP
+    Route::patch('/pembayaran/{id}/verifikasi-dp', [
+        PaymentController::class,
+        'verifikasiDp'
+    ])->whereNumber('id')
+      ->name('pembayaran.verifikasi-dp');
+
+    // T3 - Pencatatan pelunasan
+    Route::post('/reservasi/{id}/pelunasan', [
+        PaymentController::class,
+        'catatPelunasan'
+    ])->whereNumber('id')
+      ->name('pembayaran.pelunasan');
+
+        // T3 - Halaman pengelolaan pembayaran Admin
+    Route::get('/pembayaran', [
+        PaymentController::class,
+        'index'
+    ])->name('pembayaran.index');
 });
 
 // Detail layanan untuk semua pengguna
@@ -101,6 +122,26 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/uji-customer', function () {
         return 'Halaman khusus Customer';
     });
+
+    // T3 - Menampilkan tagihan DP
+    Route::get('/reservasi/{id}/pembayaran/dp', [
+        PaymentController::class,
+        'createDp'
+    ])->whereNumber('id')
+      ->name('pembayaran.dp');
+
+    // T3 - Mengirim bukti pembayaran DP
+    Route::post('/reservasi/{id}/pembayaran/dp', [
+        PaymentController::class,
+        'storeDp'
+    ])->whereNumber('id')
+      ->name('pembayaran.dp.store');
+
+    // T3 - Riwayat pembayaran customer
+    Route::get('/riwayat-pembayaran', [
+        PaymentController::class,
+        'riwayat'
+    ])->name('pembayaran.riwayat');
 
 });
 
