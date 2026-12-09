@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\ReservasiController;
+use App\Http\Controllers\PembatalanController;
+use App\Http\Controllers\KonsultasiController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -29,6 +31,32 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // CRUD Master Layanan (M1)
     Route::resource('layanan', LayananController::class)
         ->except(['index', 'show']);
+    
+    // Daftar pengajuan pembatalan (T4)
+    Route::get('/pembatalan', [
+        PembatalanController::class,
+        'index'
+    ])->name('pembatalan.index');
+
+    // Detail pengajuan pembatalan (T4)
+    Route::get('/pembatalan/{id}', [
+        PembatalanController::class,
+        'show'
+    ])->whereNumber('id')->name('pembatalan.show');
+
+    Route::post('/pembatalan/{id}/approve', [PembatalanController::class, 'approve'])
+        ->whereNumber('id')
+        ->name('pembatalan.approve');
+
+    Route::post('/pembatalan/{id}/reject', [PembatalanController::class, 'reject'])
+        ->whereNumber('id')
+        ->name('pembatalan.reject');
+
+    // Memberikan hasil konsultasi (T5)
+    Route::post('/konsultasi/{id}/respond', [
+        KonsultasiController::class,
+        'respond'
+    ])->whereNumber('id')->name('konsultasi.respond');    
 
     Route::get('/uji-admin', function () {
         return 'Halaman khusus Admin';
@@ -60,7 +88,30 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         return 'Halaman khusus Customer';
     });
 
+    Route::get('/reservasi/{id}/pembatalan/create', [
+        PembatalanController::class,
+        'create'
+    ])->whereNumber('id')->name('pembatalan.create');
+
+    Route::post('/reservasi/{id}/pembatalan', [
+        PembatalanController::class,
+        'store'
+    ])->whereNumber('id')->name('pembatalan.store');
+
+    // Form pengajuan konsultasi (T5)
+    Route::get('/konsultasi/create', [
+        KonsultasiController::class,
+        'create'
+    ])->name('konsultasi.create');
+
+    // Menyimpan pengajuan konsultasi (T5)
+    Route::post('/konsultasi', [
+        KonsultasiController::class,
+        'store'
+    ])->name('konsultasi.store');
+
 });
+
 
 // Admin dan Customer
 Route::middleware(['auth', 'role:admin,customer'])->group(function () {
@@ -80,5 +131,17 @@ Route::middleware(['auth', 'role:admin,customer'])->group(function () {
     Route::get('/uji-bersama', function () {
         return 'Halaman Admin dan Customer';
     });
+
+    // Daftar konsultasi (T5)
+    Route::get('/konsultasi', [
+        KonsultasiController::class,
+        'index'
+    ])->name('konsultasi.index');
+
+    // Detail konsultasi (T5)
+    Route::get('/konsultasi/{id}', [
+        KonsultasiController::class,
+        'show'
+    ])->whereNumber('id')->name('konsultasi.show');
 
 });

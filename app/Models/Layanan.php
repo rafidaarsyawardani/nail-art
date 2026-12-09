@@ -43,4 +43,9 @@ class Layanan extends Model
             'layanan_id'
         );
     }
+    
+    public function konsultasis()
+    {
+        return $this->hasMany(Konsultasi::class, 'layanan_id');
+    }
 }

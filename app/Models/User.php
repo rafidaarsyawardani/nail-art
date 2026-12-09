@@ -35,4 +35,13 @@ class User extends Authenticatable
     {
         return $this->hasOne(UserRole::class);
     }
+    
+    public function konsultasis()
+    {
+        return $this->hasMany(Konsultasi::class, 'user_id');
+    }
+    public function konsultasiDitangani()
+    {
+        return $this->hasMany(Konsultasi::class, 'admin_id');
+    }
 }

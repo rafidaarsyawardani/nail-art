@@ -13,11 +13,19 @@ return new class extends Migration
     {
         Schema::create('pembatalan', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('reservasi_id')->constrained('reservasi')->restrictOnDelete();
+            $table->foreignId('reservasi_id')
+                ->constrained('reservasi')
+                ->restrictOnDelete();
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->restrictOnDelete();
             $table->text('alasan');
             $table->string('status', 20)->default('pending');
-            $table->foreignId('confirmed_by')->nullable()->constrained('users')->restrictOnDelete();
-            $table->timestamps('confirmed_at')->nullable();
+            $table->foreignId('confirmed_by')
+                ->nullable()
+                ->constrained('users')
+                ->restrictOnDelete();
+            $table->timestamp('confirmed_at')->nullable();
             $table->timestamps();
         });
     }

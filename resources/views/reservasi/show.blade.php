@@ -154,6 +154,18 @@
                 </div>
             @endif
 
+            @if(in_array($reservasi->status, ['pending', 'confirmed'])
+                && !$reservasi->pembatalan->contains(function ($item) {
+                    return in_array($item->status, ['pending', 'approved']);
+                }))
+
+                <a href="{{ route('pembatalan.create', $reservasi->id) }}"
+                    class="btn btn-danger mb-3">
+                        Ajukan Pembatalan
+                </a>
+
+            @endif
+
             <a href="{{ route('reservasi.index') }}"
                class="btn btn-primary">
                 Kembali ke Daftar Reservasi

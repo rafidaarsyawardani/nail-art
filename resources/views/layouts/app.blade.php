@@ -75,6 +75,20 @@
                                         Riwayat Reservasi
                                     </a>
                                 </li>
+                                
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                        href="{{ route('konsultasi.create') }}">
+                                        Ajukan Konsultasi
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                    href="{{ route('konsultasi.index') }}">
+                                        Riwayat Konsultasi
+                                    </a>
+                                </li>
 
                             <!-- Menu khusus Admin -->
                             @elseif(session('user_role') === 'admin')
@@ -83,6 +97,20 @@
                                     <a class="nav-link"
                                        href="{{ route('reservasi.index') }}">
                                         Daftar Reservasi
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       href="{{ route('pembatalan.index') }}">
+                                        Daftar Pembatalan
+                                    </a>
+                                </li>
+
+                                <li class="nav-item">
+                                    <a class="nav-link"
+                                       href="{{ route('konsultasi.index') }}">
+                                        Daftar Konsultasi
                                     </a>
                                 </li>
 
