@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Reservasi;
@@ -55,7 +54,10 @@ class ReservasiController extends Controller
 
         $data = $query->paginate(10);
 
-        return view('reservasi.index', compact('data', 'role'));
+        return view('reservasi.index', [
+            'data' => $data,
+            'role' => $role,
+        ]);
     }
 
     public function create(Request $request)
@@ -103,13 +105,13 @@ class ReservasiController extends Controller
 
         $pilihan = $request->integer('layanan_id');
 
-        return view('reservasi.create', compact(
-            'paket',
-            'tambahan',
-            'nailist',
-            'jadwal',
-            'pilihan'
-        ));
+        return view('reservasi.create', [
+            'paket' => $paket,
+            'tambahan' => $tambahan,
+            'nailist' => $nailist,
+            'jadwal' => $jadwal,
+            'pilihan' => $pilihan,
+        ]);
     }
 
     public function store(Request $request)
@@ -262,8 +264,11 @@ class ReservasiController extends Controller
         });
 
         return redirect()
-        ->route('pembayaran.dp', $reservasi->id)
-        ->with('success', 'Reservasi berhasil dibuat. Silakan lakukan pembayaran DP sebesar 50%.');
+            ->route('pembayaran.dp', $reservasi->id)
+            ->with(
+                'success',
+                'Reservasi berhasil dibuat. Silakan lakukan pembayaran DP sebesar 50%.'
+            );
     }
 
     public function show(Request $request, string $id)
@@ -304,9 +309,9 @@ class ReservasiController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        return view('reservasi.show', compact(
-            'reservasi',
-            'role'
-        ));
+        return view('reservasi.show', [
+            'reservasi' => $reservasi,
+            'role' => $role,
+        ]);
     }
 }

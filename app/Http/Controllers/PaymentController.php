@@ -1,6 +1,5 @@
 <?php
 namespace App\Http\Controllers;
-
 use App\Models\Pembayaran;
 use App\Models\Reservasi;
 use Illuminate\Http\Request;
@@ -35,12 +34,11 @@ class PaymentController extends Controller
                 ->with('error', 'Pengajuan pembayaran DP sudah tersedia.');
         }
 
-        return view('pembayaran.dp', compact(
-            'reservasi',
-            'dp'
-        ));
+        return view('pembayaran.dp', [
+            'reservasi' => $reservasi,
+            'dp' => $dp,
+        ]);
     }
-
 
     // Menyimpan pembayaran DP customer
     public function storeDp(Request $request, string $id)
@@ -50,11 +48,11 @@ class PaymentController extends Controller
                 'required',
                 'image',
                 'mimes:jpg,jpeg,png',
-                'max:2048'
+                'max:2048',
             ],
             'metode_pembayaran' => [
                 'required',
-                'in:qris,transfer_bank'
+                'in:qris,transfer_bank',
             ],
         ]);
 
@@ -70,7 +68,7 @@ class PaymentController extends Controller
             // Memeriksa status reservasi
             if (!in_array($reservasi->status, ['pending', 'confirmed'], true)) {
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Reservasi tidak dapat melakukan pembayaran DP.'
+                    'reservasi' => 'Reservasi tidak dapat melakukan pembayaran DP.',
                 ]);
             }
 
@@ -81,7 +79,7 @@ class PaymentController extends Controller
 
             if ($sudahAda) {
                 throw ValidationException::withMessages([
-                    'pembayaran' => 'Pembayaran DP sudah diajukan.'
+                    'pembayaran' => 'Pembayaran DP sudah diajukan.',
                 ]);
             }
 
@@ -113,7 +111,6 @@ class PaymentController extends Controller
             );
     }
 
-
     // Verifikasi pembayaran DP oleh Admin
     public function verifikasiDp(Request $request, string $id)
     {
@@ -132,21 +129,21 @@ class PaymentController extends Controller
             // Memastikan transaksi merupakan DP
             if ($pembayaran->jenis_pembayaran !== 'dp') {
                 throw ValidationException::withMessages([
-                    'pembayaran' => 'Transaksi ini bukan pembayaran DP.'
+                    'pembayaran' => 'Transaksi ini bukan pembayaran DP.',
                 ]);
             }
 
             // Memastikan pembayaran belum diproses
             if ($pembayaran->status !== 'menunggu') {
                 throw ValidationException::withMessages([
-                    'pembayaran' => 'Pembayaran sudah diproses.'
+                    'pembayaran' => 'Pembayaran sudah diproses.',
                 ]);
             }
 
             // Memastikan status reservasi sesuai
             if (!in_array($reservasi->status, ['pending', 'confirmed'], true)) {
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Reservasi tidak dalam status yang sesuai.'
+                    'reservasi' => 'Reservasi tidak dalam status yang sesuai.',
                 ]);
             }
 
@@ -171,14 +168,13 @@ class PaymentController extends Controller
         );
     }
 
-
     // Mencatat pelunasan setelah pengerjaan selesai
     public function catatPelunasan(Request $request, string $id)
     {
         $data = $request->validate([
             'metode_pembayaran' => [
                 'required',
-                'in:tunai,qris,transfer_bank'
+                'in:tunai,qris,transfer_bank',
             ],
         ], [
             'metode_pembayaran.required' =>
@@ -194,7 +190,7 @@ class PaymentController extends Controller
             if ($reservasi->status !== 'completed') {
                 throw ValidationException::withMessages([
                     'reservasi' =>
-                        'Pelunasan hanya dapat dilakukan setelah nail art selesai.'
+                        'Pelunasan hanya dapat dilakukan setelah nail art selesai.',
                 ]);
             }
 
@@ -207,7 +203,7 @@ class PaymentController extends Controller
             if (!$dpTerverifikasi) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'DP belum diverifikasi oleh admin.'
+                        'DP belum diverifikasi oleh admin.',
                 ]);
             }
 
@@ -218,7 +214,7 @@ class PaymentController extends Controller
             if ($sisaTagihan <= 0) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'Reservasi sudah lunas.'
+                        'Reservasi sudah lunas.',
                 ]);
             }
 
@@ -230,7 +226,7 @@ class PaymentController extends Controller
             if ($sudahLunas) {
                 throw ValidationException::withMessages([
                     'pembayaran' =>
-                        'Pelunasan sudah pernah dicatat.'
+                        'Pelunasan sudah pernah dicatat.',
                 ]);
             }
 
@@ -260,7 +256,6 @@ class PaymentController extends Controller
         );
     }
 
-
     // Menampilkan riwayat pembayaran customer
     public function riwayat()
     {
@@ -269,11 +264,10 @@ class PaymentController extends Controller
             ->latest()
             ->paginate(10);
 
-        return view('pembayaran.riwayat', compact(
-            'pembayaran'
-        ));
+        return view('pembayaran.riwayat', [
+            'pembayaran' => $pembayaran,
+        ]);
     }
-
 
     // Menampilkan halaman pengelolaan pembayaran untuk Admin
     public function index()
@@ -281,7 +275,7 @@ class PaymentController extends Controller
         // Pengajuan DP yang menunggu verifikasi
         $pengajuanDp = Pembayaran::with([
             'user',
-            'reservasi'
+            'reservasi',
         ])
             ->where('jenis_pembayaran', 'dp')
             ->where('status', 'menunggu')
@@ -291,7 +285,7 @@ class PaymentController extends Controller
         // Reservasi selesai yang belum lunas dan DP-nya sudah terverifikasi
         $reservasiBelumLunas = Reservasi::with([
             'user',
-            'pembayaran'
+            'pembayaran',
         ])
             ->where('status', 'completed')
             ->where('status_pembayaran', '!=', 'lunas')
@@ -301,9 +295,9 @@ class PaymentController extends Controller
             })
             ->get();
 
-        return view('pembayaran.index', compact(
-            'pengajuanDp',
-            'reservasiBelumLunas'
-        ));
+        return view('pembayaran.index', [
+            'pengajuanDp' => $pengajuanDp,
+            'reservasiBelumLunas' => $reservasiBelumLunas,
+        ]);
     }
 }

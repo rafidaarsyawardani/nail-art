@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Nailist;
@@ -10,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 class NailistController extends Controller
@@ -37,7 +35,10 @@ class NailistController extends Controller
             ->paginate(8)
             ->withQueryString();
 
-        return view('nailist.index', compact('data', 'cari'));
+        return view('nailist.index', [
+            'data' => $data,
+            'cari' => $cari,
+        ]);
     }
 
     // Menampilkan form tambah nailist
@@ -46,7 +47,9 @@ class NailistController extends Controller
         $nailist = new Nailist();
         $nailist->status_aktif = true;
 
-        return view('nailist.create', compact('nailist'));
+        return view('nailist.create', [
+            'nailist' => $nailist,
+        ]);
     }
 
     // Menyimpan nailist dan akun login baru
@@ -76,7 +79,9 @@ class NailistController extends Controller
     {
         $nailist->load('user.userRole.role');
 
-        return view('nailist.show', compact('nailist'));
+        return view('nailist.show', [
+            'nailist' => $nailist,
+        ]);
     }
 
     // Menampilkan form edit nailist
@@ -84,7 +89,9 @@ class NailistController extends Controller
     {
         $nailist->load('user');
 
-        return view('nailist.edit', compact('nailist'));
+        return view('nailist.edit', [
+            'nailist' => $nailist,
+        ]);
     }
 
     // Memperbarui data nailist dan akun login
