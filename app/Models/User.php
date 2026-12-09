@@ -35,4 +35,22 @@ class User extends Authenticatable
     {
         return $this->hasOne(UserRole::class);
     }
+
+    // Riwayat pembayaran yang dilakukan customer
+    public function pembayaran()
+    {
+        return $this->hasMany(
+            Pembayaran::class,
+            'user_id'
+        );
+    }
+
+    // Riwayat pembayaran yang diverifikasi admin
+    public function pembayaranDiverifikasi()
+    {
+        return $this->hasMany(
+            Pembayaran::class,
+            'diverifikasi_oleh'
+        );
+    }
 }
