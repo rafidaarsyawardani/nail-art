@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('title', 'Daftar Reservasi')
+
 @section('content')
 <div class="container">
 
@@ -80,20 +82,52 @@
                                     Rp{{ number_format($item->total_harga, 0, ',', '.') }}
                                 </td>
 
+                                {{-- Status reservasi --}}
                                 <td>
-                                    @if($item->status === 'pending')
-                                        <span class="badge bg-warning text-dark">
-                                            Menunggu Konfirmasi
-                                        </span>
-                                    @elseif($item->status === 'confirmed')
-                                        <span class="badge bg-success">
-                                            Dikonfirmasi
-                                        </span>
-                                    @else
-                                        <span class="badge bg-secondary">
-                                            {{ ucfirst($item->status) }}
-                                        </span>
-                                    @endif
+                                    @switch($item->status)
+
+                                        @case('pending')
+                                            <span class="badge bg-warning text-dark">
+                                                Menunggu Konfirmasi
+                                            </span>
+                                            @break
+
+                                        @case('confirmed')
+                                            <span class="badge bg-success">
+                                                Dikonfirmasi
+                                            </span>
+                                            @break
+
+                                        @case('in_progress')
+                                            <span class="badge bg-info text-dark">
+                                                Sedang Dikerjakan
+                                            </span>
+                                            @break
+
+                                        @case('completed')
+                                            <span class="badge bg-success">
+                                                Selesai
+                                            </span>
+                                            @break
+
+                                        @case('rejected')
+                                            <span class="badge bg-danger">
+                                                Ditolak
+                                            </span>
+                                            @break
+
+                                        @case('cancelled')
+                                            <span class="badge bg-secondary">
+                                                Dibatalkan
+                                            </span>
+                                            @break
+
+                                        @default
+                                            <span class="badge bg-secondary">
+                                                {{ ucfirst($item->status) }}
+                                            </span>
+
+                                    @endswitch
                                 </td>
 
                                 <td>

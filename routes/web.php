@@ -8,10 +8,22 @@ use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\PembatalanController;
 use App\Http\Controllers\KonsultasiController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\NailistController;
+use App\Http\Controllers\KategoriLayananController;
+use App\Http\Controllers\KonfirmasiReservasiController;
+use App\Http\Controllers\JadwalNailistController;
 
 // Halaman utama
 Route::get('/', function () {
-    return view('welcome');
+    if (
+        Auth::check() &&
+        in_array(session('user_role'), ['admin', 'nailist'])
+    ) {
+        return redirect()->route('home');
+    }
+
+    return view('guest.index');
 });
 
 // Autentikasi
@@ -33,9 +45,64 @@ Route::get('/layanan/{id}', [LayananController::class, 'show'])
 // Khusus Admin
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
-    // CRUD Master Layanan
+    // CRUD Master Layanan (M1)
     Route::resource('layanan', LayananController::class)
         ->except(['index', 'show']);
+
+    // CRUD Master Nailist (M3)
+    Route::resource('nailist', NailistController::class);
+
+    // CRUD Master Kategori Layanan (M2)
+    Route::resource('kategori-layanan', KategoriLayananController::class)
+        ->parameters([
+            'kategori-layanan' => 'kategori_layanan'
+        ]);
+
+    // T2 - Pengelolaan jadwal nailist
+    Route::resource('jadwal-nailist', JadwalNailistController::class)
+        ->except(['show'])
+        ->parameters(['jadwal-nailist' => 'id']);
+
+    // T2 - Konfirmasi reservasi dan status pengerjaan
+    Route::patch('/reservasi/{id}/konfirmasi',
+        [KonfirmasiReservasiController::class, 'konfirmasi'])
+        ->whereNumber('id')
+        ->name('reservasi.konfirmasi');
+
+    Route::patch('/reservasi/{id}/tolak',
+        [KonfirmasiReservasiController::class, 'tolak'])
+        ->whereNumber('id')
+        ->name('reservasi.tolak');
+
+    Route::patch('/reservasi/{id}/mulai',
+        [KonfirmasiReservasiController::class, 'mulai'])
+        ->whereNumber('id')
+        ->name('reservasi.mulai');
+
+    Route::patch('/reservasi/{id}/selesai',
+        [KonfirmasiReservasiController::class, 'selesai'])
+        ->whereNumber('id')
+        ->name('reservasi.selesai');
+
+    // T3 - Verifikasi pembayaran DP
+    Route::patch('/pembayaran/{id}/verifikasi-dp', [
+        PaymentController::class,
+        'verifikasiDp'
+    ])->whereNumber('id')
+      ->name('pembayaran.verifikasi-dp');
+
+    // T3 - Pencatatan pelunasan
+    Route::post('/reservasi/{id}/pelunasan', [
+        PaymentController::class,
+        'catatPelunasan'
+    ])->whereNumber('id')
+      ->name('pembayaran.pelunasan');
+
+    // T3 - Pengelolaan pembayaran Admin
+    Route::get('/pembayaran', [
+        PaymentController::class,
+        'index'
+    ])->name('pembayaran.index');
 
     // T4 - Pembatalan
     Route::get('/pembatalan', [
@@ -59,6 +126,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ReportController::class, 'layananTerlaris'
     ])->name('reports.layanan-terlaris');
 
+    // Pengujian
     Route::get('/uji-admin', function () {
         return 'Halaman khusus Admin';
     });
@@ -99,6 +167,27 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         KonsultasiController::class, 'complete'
     ])->whereNumber('id')->name('konsultasi.complete');
 
+    // T3 - Menampilkan tagihan DP
+    Route::get('/reservasi/{id}/pembayaran/dp', [
+        PaymentController::class,
+        'createDp'
+    ])->whereNumber('id')
+      ->name('pembayaran.dp');
+
+    // T3 - Mengirim bukti pembayaran DP
+    Route::post('/reservasi/{id}/pembayaran/dp', [
+        PaymentController::class,
+        'storeDp'
+    ])->whereNumber('id')
+      ->name('pembayaran.dp.store');
+
+    // T3 - Riwayat pembayaran customer
+    Route::get('/riwayat-pembayaran', [
+        PaymentController::class,
+        'riwayat'
+    ])->name('pembayaran.riwayat');
+
+    // Pengujian
     Route::get('/uji-customer', function () {
         return 'Halaman khusus Customer';
     });

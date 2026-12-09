@@ -239,8 +239,8 @@ class ReservasiController extends Controller
         });
 
         return redirect()
-            ->route('reservasi.show', $reservasi->id)
-            ->with('success', 'Reservasi berhasil diajukan.');
+        ->route('pembayaran.dp', $reservasi->id)
+        ->with('success', 'Reservasi berhasil dibuat. Silakan lakukan pembayaran DP sebesar 50%.');
     }
 
     public function show(Request $request, string $id)
