@@ -7,6 +7,7 @@ use App\Http\Controllers\LayananController;
 use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\PembatalanController;
 use App\Http\Controllers\KonsultasiController;
+use App\Http\Controllers\ReportController;
 
 // Halaman utama
 Route::get('/', function () {
@@ -61,6 +62,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/uji-admin', function () {
         return 'Halaman khusus Admin';
     });
+    
+    // Laporan layanan terlaris (Anggota 4)
+    Route::get('/laporan/layanan-terlaris', [
+        ReportController::class,
+        'layananTerlaris'
+    ])->name('reports.layanan-terlaris');
 
 });
 
