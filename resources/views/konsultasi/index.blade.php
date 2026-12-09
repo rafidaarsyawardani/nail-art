@@ -3,91 +3,83 @@
 @section('content')
 <div class="container">
 
-    {{-- Judul Halaman --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3>
-                @if (session('user_role') === 'admin')
-                    Daftar Konsultasi Customer
-                @else
-                    Riwayat Konsultasi Saya
-                @endif
-            </h3>
-
+            <h3>Daftar Konsultasi Nail Art</h3>
             <p class="text-muted mb-0">
-                Kelola dan lihat pengajuan konsultasi nail art.
+                @if ($role === 'customer')
+                    Riwayat konsultasi yang pernah kamu ajukan.
+                @elseif ($role === 'nailist')
+                    Daftar konsultasi dari Customer yang ditugaskan kepadamu.
+                @else
+                    Pemantauan seluruh konsultasi Customer dan Nailist.
+                @endif
             </p>
         </div>
 
-        {{-- Tombol khusus Customer --}}
-        @if (session('user_role') === 'customer')
+        @if ($role === 'customer')
             <a href="{{ route('konsultasi.create') }}"
                class="btn btn-primary">
-                + Ajukan Konsultasi
+                Ajukan Konsultasi
             </a>
         @endif
     </div>
 
-    {{-- Notifikasi --}}
     @if (session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
         </div>
     @endif
 
-    {{-- Daftar Konsultasi --}}
     <div class="card shadow-sm">
-        <div class="card-header">
-            <strong>Data Konsultasi</strong>
-        </div>
-
         <div class="card-body">
 
-            @if ($konsultasis->isEmpty())
-
-                <div class="text-center py-4">
-                    <h5>Belum Ada Pengajuan Konsultasi</h5>
-
-                    <p class="text-muted">
-                        Pengajuan konsultasi belum tersedia.
+            @if ($data->isEmpty())
+                <div class="text-center py-5">
+                    <h5>Belum Ada Konsultasi</h5>
+                    <p class="text-muted mb-0">
+                        Data konsultasi belum tersedia.
                     </p>
-
-                    @if (session('user_role') === 'customer')
-                        <a href="{{ route('konsultasi.create') }}"
-                           class="btn btn-primary">
-                            Ajukan Konsultasi Sekarang
-                        </a>
-                    @endif
                 </div>
-
             @else
-
                 <div class="table-responsive">
                     <table class="table table-bordered table-hover align-middle">
-
                         <thead class="table-light">
                             <tr>
                                 <th>No.</th>
 
-                                @if (session('user_role') === 'admin')
+                                @if ($role !== 'customer')
                                     <th>Customer</th>
                                 @endif
 
+                                @if ($role !== 'nailist')
+                                    <th>Nailist</th>
+                                @endif
+
                                 <th>Kategori</th>
-                                <th>Tanggal Pengajuan</th>
+                                <th>Budget</th>
                                 <th>Status</th>
+                                <th>Tanggal Pengajuan</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
 
                         <tbody>
-                            @foreach ($konsultasis as $index => $item)
+                            @foreach ($data as $index => $item)
                                 <tr>
-                                    <td>{{ $index + 1 }}</td>
+                                    <td>
+                                        {{ $data->firstItem() + $index }}
+                                    </td>
 
-                                    @if (session('user_role') === 'admin')
+                                    @if ($role !== 'customer')
                                         <td>
                                             {{ $item->user->name ?? '-' }}
+                                        </td>
+                                    @endif
+
+                                    @if ($role !== 'nailist')
+                                        <td>
+                                            {{ $item->nailist->nama_nailist ?? '-' }}
                                         </td>
                                     @endif
 
@@ -96,7 +88,9 @@
                                     </td>
 
                                     <td>
-                                        {{ $item->created_at->format('d-m-Y H:i') }}
+                                        Rp{{ number_format($item->budget_min, 0, ',', '.') }}
+                                        -
+                                        Rp{{ number_format($item->budget_max, 0, ',', '.') }}
                                     </td>
 
                                     <td>
@@ -104,15 +98,19 @@
                                             <span class="badge bg-warning text-dark">
                                                 Menunggu Respons
                                             </span>
-                                        @elseif ($item->status === 'completed')
+                                        @elseif ($item->status === 'responded')
                                             <span class="badge bg-success">
+                                                Sudah Direspons
+                                            </span>
+                                        @elseif ($item->status === 'completed')
+                                            <span class="badge bg-secondary">
                                                 Selesai
                                             </span>
-                                        @else
-                                            <span class="badge bg-secondary">
-                                                {{ ucfirst($item->status) }}
-                                            </span>
                                         @endif
+                                    </td>
+
+                                    <td>
+                                        {{ $item->created_at->format('d-m-Y H:i') }}
                                     </td>
 
                                     <td>
@@ -124,10 +122,12 @@
                                 </tr>
                             @endforeach
                         </tbody>
-
                     </table>
                 </div>
 
+                <div class="mt-3">
+                    {{ $data->links() }}
+                </div>
             @endif
 
         </div>

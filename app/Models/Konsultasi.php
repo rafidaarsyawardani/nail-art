@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 class Konsultasi extends Model
 {
     protected $table = 'konsultasis';
+
     protected $fillable = [
         'user_id',
+        'nailist_id',
         'kategori_id',
         'layanan_id',
         'foto_kondisi',
@@ -19,10 +21,11 @@ class Konsultasi extends Model
         'rekomendasi_desain',
         'estimasi_harga',
         'estimasi_durasi',
-        'admin_id',
         'status',
-        'responded_at'
+        'responded_at',
+        'completed_at',
     ];
+
     protected function casts(): array
     {
         return [
@@ -31,22 +34,34 @@ class Konsultasi extends Model
             'estimasi_harga' => 'integer',
             'estimasi_durasi' => 'integer',
             'responded_at' => 'datetime',
+            'completed_at' => 'datetime',
         ];
     }
+
+    // Customer yang mengajukan konsultasi
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    // Nailist yang menerima konsultasi
+    public function nailist()
+    {
+        return $this->belongsTo(Nailist::class, 'nailist_id');
+    }
+
+    // Kategori kebutuhan konsultasi
     public function kategori()
     {
-        return $this->belongsTo(KategoriLayanan::class, 'kategori_id');
+        return $this->belongsTo(
+            KategoriLayanan::class,
+            'kategori_id'
+        );
     }
+
+    // Layanan yang direkomendasikan Nailist
     public function layanan()
     {
         return $this->belongsTo(Layanan::class, 'layanan_id');
-    }
-    public function admin()
-    {
-        return $this->belongsTo(User::class, 'admin_id');
     }
 }
