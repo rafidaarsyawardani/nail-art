@@ -26,26 +26,20 @@ class KategoriLayananController extends Controller
 
         $search = $filter['search'] ?? null;
 
-        $data = KategoriLayanan::withCount('layanan')
-            ->when($search !== null, function ($query) use ($search) {
+        $query = KategoriLayanan::withCount('layanan');
 
-                $query->where(function ($q) use ($search) {
+        if ($search !== null) {
 
-                    $q->where(
-                        'kode_kategori',
-                        'ilike',
-                        "%{$search}%"
-                    )
-                    ->orWhere(
-                        'nama_kategori',
-                        'ilike',
-                        "%{$search}%"
-                    );
+            $query->where(function ($q) use ($search) {
 
-                });
+                $q->where('kode_kategori', 'ilike', "%{$search}%")
+                ->orWhere('nama_kategori', 'ilike', "%{$search}%");
 
-            })
-            ->orderBy('id')
+            });
+
+        }
+
+        $data = $query->orderBy('id')
             ->paginate(10)
             ->withQueryString();
 
