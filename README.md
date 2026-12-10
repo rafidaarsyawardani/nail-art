@@ -1,58 +1,435 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Dear Nails --- Sistem Informasi Nail Art & Reservasi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Dear Nails merupakan aplikasi web untuk pengelolaan layanan nail art dan
+proses reservasi pelanggan. Aplikasi ini dibangun menggunakan Laravel
+dan menyediakan akses berdasarkan tiga peran pengguna, yaitu **Admin**,
+**Customer**, dan **Nailist**.
 
-## About Laravel
+README ini berisi gambaran fitur, teknologi, persiapan lingkungan,
+instalasi, konfigurasi database, akun awal dari seeder, serta cara
+menjalankan automated testing.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+------------------------------------------------------------------------
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Fitur Aplikasi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Guest
 
-## Learning Laravel
+-   Melihat halaman beranda.
+-   Melihat katalog layanan dan detail layanan.
+-   Melakukan login atau registrasi.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Customer
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+-   Mengakses dashboard customer.
+-   Membuat reservasi dengan memilih paket layanan, layanan tambahan,
+    nailist, dan jadwal yang tersedia.
+-   Melihat daftar dan detail reservasi miliknya.
+-   Melakukan pembayaran uang muka (DP) dan mengunggah bukti pembayaran.
+-   Melihat riwayat pembayaran.
+-   Mengajukan pembatalan reservasi.
+-   Mengajukan konsultasi nail art dengan mengunggah foto kondisi kuku
+    dan, bila ada, foto referensi.
+-   Melihat respons/rekomendasi nailist dan menyelesaikan konsultasi.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Nailist
 
-## Agentic Development
+-   Mengakses dashboard khusus nailist.
+-   Melihat reservasi yang ditugaskan kepadanya.
+-   Melihat detail reservasi yang menjadi tanggung jawabnya.
+-   Memberikan respons terhadap konsultasi yang ditugaskan kepadanya.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Admin
 
-```bash
-composer require laravel/boost --dev
+-   Mengelola kategori layanan.
+-   Mengelola data layanan, termasuk harga, durasi, model, deskripsi,
+    status aktif, dan gambar.
+-   Mengelola data nailist beserta akun login yang terhubung.
+-   Mengelola jadwal nailist.
+-   Mengonfirmasi atau menolak reservasi.
+-   Memproses perubahan status pengerjaan reservasi.
+-   Memverifikasi pembayaran DP dan mencatat pelunasan.
+-   Melihat dan memproses pengajuan pembatalan.
+-   Mengelola/meninjau konsultasi sesuai hak akses yang tersedia.
+-   Melihat laporan layanan terlaris.
 
-php artisan boost:install
+------------------------------------------------------------------------
+
+## 2. Teknologi yang Digunakan
+
+  Komponen                     Teknologi
+  ---------------------------- --------------------------------------------------
+  Backend                      PHP dan Laravel
+  Framework                    Laravel 13
+  Bahasa pemrograman           PHP 8.3 atau lebih baru
+  Database aplikasi            PostgreSQL (konfigurasi lokal dapat disesuaikan)
+  Database automated testing   SQLite in-memory melalui `phpunit.xml`
+  Frontend                     Blade, Bootstrap 5, Sass, JavaScript
+  Asset bundler                Vite
+  Dependency PHP               Composer
+  Dependency frontend          npm
+
+Versi framework dan kebutuhan PHP mengikuti konfigurasi `composer.json`
+pada project.
+
+------------------------------------------------------------------------
+
+## 3. Persyaratan Menjalankan Project
+
+Pastikan perangkat sudah memiliki: - PHP 8.3 atau lebih baru. -
+Composer. - PostgreSQL dan alat pengelolaan database, misalnya
+pgAdmin. - Node.js dan npm. - Ekstensi PHP yang dibutuhkan Laravel dan
+driver PostgreSQL (`pdo_pgsql`). - Git (jika project diambil dari
+repository).
+
+Untuk pengguna Windows, project dapat dijalankan menggunakan Laragon
+selama versi PHP dan ekstensi yang digunakan sesuai persyaratan.
+
+------------------------------------------------------------------------
+
+## 4. Instalasi Project
+
+### 4.1. Clone repository
+
+Jika project diambil dari GitHub:
+
+``` bash
+git clone <URL-REPOSITORY>
+cd nail-art
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Jika project sudah tersedia secara lokal, buka terminal pada folder
+utama project.
 
-## Contributing
+### 4.2. Install dependency
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+``` bash
+composer install
+npm install
+```
 
-## Code of Conduct
+### 4.3. Buat file environment
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Salin `.env.example` menjadi `.env`.
 
-## Security Vulnerabilities
+Windows Git Bash:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+``` bash
+cp .env.example .env
+```
 
-## License
+Windows Command Prompt:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+``` cmd
+copy .env.example .env
+```
+
+### 4.4. Generate application key
+
+``` bash
+php artisan key:generate
+```
+
+### 4.5. Konfigurasi database
+
+Buat database baru melalui PostgreSQL atau pgAdmin. Setelah itu,
+sesuaikan bagian database pada file `.env`.
+
+Contoh konfigurasi PostgreSQL:
+
+``` env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=dear_nails
+DB_USERNAME=postgres
+DB_PASSWORD=password_postgresql
+```
+
+Ganti nama database, username, dan password sesuai konfigurasi
+PostgreSQL pada perangkat masing-masing. Jangan mengunggah file `.env`
+yang berisi kredensial pribadi ke repository.
+
+### 4.6. Jalankan migration dan seeder
+
+``` bash
+php artisan migrate --seed
+```
+
+Perintah tersebut membuat struktur tabel dan mengisi data awal yang
+disediakan oleh `DatabaseSeeder`.
+
+### 4.7. Buat symbolic link untuk file publik
+
+``` bash
+php artisan storage:link
+```
+
+Perintah ini diperlukan agar file yang disimpan pada disk `public` dapat
+diakses melalui direktori publik aplikasi.
+
+### 4.8. Build asset frontend
+
+Untuk menyiapkan asset:
+
+``` bash
+npm run build
+```
+
+Selama pengembangan, asset dapat dijalankan menggunakan:
+
+``` bash
+npm run dev
+```
+
+### 4.9. Jalankan aplikasi
+
+``` bash
+php artisan serve
+```
+
+Buka alamat lokal yang ditampilkan oleh Artisan pada browser.
+
+------------------------------------------------------------------------
+
+## 5. Akun Awal dari Seeder
+
+`UserSeeder` menyediakan akun pengujian berikut. Akun ini ditujukan
+untuk kebutuhan pengembangan dan demonstrasi lokal.
+
+  Role                 Email                     Password
+  -------------------- ------------------------- -----------------
+  Admin                `admin@nailart.test`      `Admin12345`
+  Customer             `customer@nailart.test`   `Customer12345`
+  Nailist --- Alicia   `alicia@nailart.test`     `Alicia12345`
+  Nailist --- Bella    `bella@nailart.test`      `Bella12345`
+  Nailist --- Clara    `clara@nailart.test`      `Clara12345`
+
+Password disimpan dalam bentuk hash melalui mekanisme hashing Laravel.
+Untuk penggunaan di luar lingkungan demonstrasi, ganti kredensial awal
+dan jangan gunakan password seeder sebagai password produksi.
+
+Seeder juga menyiapkan role, kategori layanan, layanan contoh, data
+nailist, serta jadwal nailist.
+
+------------------------------------------------------------------------
+
+## 6. Role dan Pembatasan Akses
+
+Aplikasi menggunakan tiga role utama:
+
+-   `admin`
+-   `customer`
+-   `nailist`
+
+Middleware role didefinisikan pada:
+
+``` text
+app/Http/Middleware/CheckRole.php
+```
+
+Alias middleware `role` didaftarkan pada:
+
+``` text
+bootstrap/app.php
+```
+
+Contoh penggunaan middleware pada route:
+
+``` php
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    // Route khusus Admin
+});
+```
+
+Middleware memeriksa pengguna yang sedang login, mengambil role dari
+relasi `user_roles` dan `roles`, lalu memastikan role tersebut termasuk
+role yang diizinkan oleh route. Akun Nailist juga diperiksa status aktif
+dan keterhubungannya dengan data Nailist.
+
+Autentikasi login ditangani oleh controller pada:
+
+``` text
+app/Http/Controllers/Auth/LoginController.php
+```
+
+------------------------------------------------------------------------
+
+## 7. Struktur Database
+
+Tabel utama aplikasi berdasarkan migration:
+
+  Tabel                Kegunaan
+  -------------------- ------------------------------------------------
+  `users`              Menyimpan akun pengguna
+  `roles`              Menyimpan daftar role
+  `user_roles`         Menghubungkan akun dengan role
+  `kategori_layanan`   Menyimpan kategori layanan
+  `layanan`            Menyimpan katalog layanan nail art
+  `nailist`            Menyimpan data nailist dan akun yang terhubung
+  `jadwal_nailist`     Menyimpan jadwal kerja nailist
+  `reservasi`          Menyimpan transaksi reservasi
+  `detail_reservasi`   Menyimpan rincian layanan dalam reservasi
+  `pembayaran`         Menyimpan pembayaran DP dan pelunasan
+  `pembatalan`         Menyimpan pengajuan dan keputusan pembatalan
+  `konsultasi`         Menyimpan pengajuan konsultasi dan responsnya
+
+Relasi antartabel diterapkan menggunakan foreign key pada migration
+untuk menjaga keterhubungan dan integritas data. Tabel pendukung bawaan
+Laravel, seperti cache, sessions, dan jobs, juga dibuat melalui
+migration sesuai konfigurasi project.
+
+------------------------------------------------------------------------
+
+## 8. Automated Testing
+
+Project menyediakan automated testing menggunakan PHPUnit dan Laravel
+testing framework.
+
+Konfigurasi pengujian berada pada:
+
+``` text
+phpunit.xml
+```
+
+Pengujian menggunakan SQLite in-memory (`:memory:`), sehingga database
+testing terpisah dari database aplikasi yang dikonfigurasi pada `.env`.
+
+### Menjalankan seluruh pengujian
+
+``` bash
+php artisan test
+```
+
+### Menjalankan pengujian berdasarkan nama test
+
+``` bash
+php artisan test --filter=AuthenticationAndRoleTest
+php artisan test --filter=AllModulesFeatureTest
+```
+
+### Cakupan pengujian
+
+Pengujian mencakup: - Autentikasi: login, logout, validasi password, dan
+password hashing. - Role dan middleware: pembatasan akses berdasarkan
+role. - Master data: kategori layanan, layanan, nailist, dan jadwal
+nailist. - Reservasi: pembuatan reservasi dan validasi layanan/jadwal. -
+Konfirmasi reservasi: konfirmasi dan penolakan. - Pembayaran: pengiriman
+bukti DP, verifikasi, dan pencatatan pelunasan. - Pembatalan: pengajuan,
+persetujuan, dan penolakan. - Konsultasi: pengajuan, respons nailist,
+dan penyelesaian konsultasi. - Laporan: akses laporan dan pembatasan hak
+akses.
+
+### Hasil pengujian terakhir
+
+Berdasarkan eksekusi `php artisan test` pada lingkungan pengembangan
+project:
+
+  Hasil                 Jumlah
+  -------------- -------------
+  Tests passed              28
+  Assertions               110
+  Tests failed               0
+  Durasi           12,15 detik
+
+Hasil tersebut merupakan hasil pengujian pada saat dokumentasi ini
+disusun. Jalankan kembali perintah testing setelah ada perubahan kode
+untuk memperoleh hasil terbaru.
+
+------------------------------------------------------------------------
+
+## 9. Struktur Direktori Penting
+
+``` text
+nail-art/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   └── Middleware/
+│   └── Models/
+├── bootstrap/
+├── database/
+│   ├── migrations/
+│   └── seeders/
+├── public/
+│   ├── css/
+│   └── images/
+├── resources/
+│   ├── js/
+│   ├── sass/
+│   └── views/
+├── routes/
+│   └── web.php
+├── tests/
+│   ├── Feature/
+│   └── Unit/
+├── .env.example
+├── composer.json
+├── package.json
+└── phpunit.xml
+```
+
+------------------------------------------------------------------------
+
+## 10. Perintah Artisan yang Sering Digunakan
+
+  ------------------------------------------------------------------------
+  Perintah                             Kegunaan
+  ------------------------------------ -----------------------------------
+  `php artisan serve`                  Menjalankan server lokal
+
+  `php artisan migrate`                Menjalankan migration
+
+  `php artisan migrate:status`         Melihat status migration
+
+  `php artisan migrate:rollback`       Membatalkan batch migration
+                                       terakhir
+
+  `php artisan db:seed`                Menjalankan seeder
+
+  `php artisan migrate:fresh --seed`   Menghapus dan membuat ulang seluruh
+                                       tabel, lalu menjalankan seeder
+
+  `php artisan route:list`             Melihat daftar route
+
+  `php artisan storage:link`           Membuat symbolic link storage
+
+  `php artisan test`                   Menjalankan automated testing
+
+  `npm run dev`                        Menjalankan Vite dalam mode
+                                       pengembangan
+
+  `npm run build`                      Build asset frontend
+  ------------------------------------------------------------------------
+
+**Perhatian:** `php artisan migrate:fresh --seed` menghapus seluruh
+tabel beserta datanya pada database yang sedang aktif. Gunakan hanya
+pada database pengembangan yang memang boleh di-reset.
+
+------------------------------------------------------------------------
+
+## 11. Catatan Keamanan
+
+-   Jangan membagikan file `.env` karena berisi konfigurasi dan
+    kredensial lokal.
+-   Password pengguna diproses menggunakan hashing Laravel.
+-   Route dibatasi menggunakan autentikasi dan middleware role.
+-   Validasi input diterapkan pada proses pengelolaan data dan
+    transaksi.
+-   File bukti pembayaran dan foto konsultasi ditangani melalui
+    mekanisme penyimpanan file Laravel.
+-   Akun bawaan seeder hanya untuk pengujian atau demonstrasi lokal.
+
+------------------------------------------------------------------------
+
+## 12. Tim Pengembang
+
+Project ini dikembangkan secara berkelompok untuk memenuhi tugas/proyek
+UAS mata kuliah Framework.
+
+**Nama aplikasi:** Dear Nails\
+**Jenis aplikasi:** Sistem informasi layanan nail art dan reservasi
+berbasis web\
+**Framework:** Laravel 13
+
+------------------------------------------------------------------------
