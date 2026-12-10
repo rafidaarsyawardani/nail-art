@@ -183,7 +183,7 @@ class ReportController extends Controller
             ->count();
 
         // Konsultasi yang diajukan dalam periode
-        $totalKonsultasi = DB::table('konsultasis')
+        $totalKonsultasi = DB::table('konsultasi')
             ->whereDate('created_at', '>=', $tanggalMulai)
             ->whereDate('created_at', '<=', $tanggalAkhir)
             ->count();

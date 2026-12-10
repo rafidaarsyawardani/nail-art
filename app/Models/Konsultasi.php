@@ -54,27 +54,18 @@ class Konsultasi extends Model
     // Kategori kebutuhan konsultasi
     public function kategori()
     {
-        return $this->belongsTo(
-            KategoriLayanan::class,
-            'kategori_id'
-        );
+        return $this->belongsTo(KategoriLayanan::class, 'kategori_id');
     }
 
     // Layanan yang direkomendasikan Nailist
     public function layanan()
     {
-        return $this->belongsTo(
-            Layanan::class,
-            'layanan_id'
-        );
+        return $this->belongsTo(Layanan::class, 'layanan_id');
     }
 
     // Akun Nailist yang memberikan respons
     public function pemberiRespons()
     {
-        return $this->belongsTo(
-            User::class,
-            'responded_by'
-        );
+        return $this->belongsTo(User::class, 'responded_by');
     }
 }
