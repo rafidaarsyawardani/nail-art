@@ -1,0 +1,460 @@
+/* Payment Management */
+
+.pembayaran-metode-select {
+    min-width: 145px;
+}
+
+.pembayaran-metode-select,
+.pembayaran-metode-select option {
+    font-size: 12px;
+}
+
+/* Payment Page */
+
+.pembayaran-page {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.pembayaran-header {
+    text-align: center;
+    padding: 8px 0;
+    margin-bottom: 24px;
+}
+
+.pembayaran-header .page-title {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.pembayaran-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.pembayaran-card .card-header {
+    padding: 18px 24px;
+    background-color: var(--white);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.pembayaran-card .card-body {
+    padding: 24px;
+}
+
+/* Payment Summary */
+
+.pembayaran-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.pembayaran-summary-row:last-child {
+    border-bottom: 0;
+}
+
+.pembayaran-summary-row span {
+    color: var(--muted);
+}
+
+.pembayaran-summary-row strong {
+    color: var(--dark);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.pembayaran-total-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    height: 100%;
+    min-height: 140px;
+    padding: 20px;
+
+    background-color: var(--primary-light);
+    border-radius: var(--radius-md);
+
+    text-align: center;
+}
+
+.pembayaran-total-box span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--primary-dark);
+}
+
+.pembayaran-total-box h3 {
+    font-family: var(--font-body);
+    font-size: 29px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+/* Payment Information */
+
+.pembayaran-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.pembayaran-info i {
+    flex-shrink: 0;
+    font-size: 20px;
+    color: var(--primary-dark);
+    line-height: 1.4;
+}
+
+.pembayaran-info p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+/* Payment Method */
+
+.pembayaran-method-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    height: 100%;
+    min-height: 100px;
+    padding: 16px;
+
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    cursor: pointer;
+
+    transition: border-color var(--transition),
+                background-color var(--transition),
+                box-shadow var(--transition);
+}
+
+.pembayaran-method-card:hover {
+    border-color: var(--primary);
+}
+
+.pembayaran-method-card.selected {
+    border-color: var(--primary-dark);
+    background-color: #FFF8FB;
+    box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.pembayaran-method-card .form-check-input {
+    flex-shrink: 0;
+
+    width: 18px;
+    height: 18px;
+    margin: 0;
+
+    cursor: pointer;
+}
+
+.pembayaran-method-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+
+    border-radius: var(--radius-md);
+    font-size: 22px;
+}
+
+.pembayaran-method-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pembayaran-method-text strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.pembayaran-method-text small {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* Payment Method Detail */
+
+.pembayaran-method-detail {
+    padding: 24px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.pembayaran-method-detail h5 {
+    font-size: 15px;
+}
+
+/* QRIS */
+
+.pembayaran-qris-image {
+    display: block;
+
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+
+    margin: 0 auto;
+    padding: 12px;
+
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.pembayaran-recipient {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.pembayaran-recipient span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.pembayaran-recipient strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+/* Bank Transfer */
+
+.pembayaran-bank-detail {
+    padding: 16px;
+
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+/* Payment Amount */
+
+.pembayaran-nominal {
+    padding: 16px;
+
+    background-color: var(--primary-light);
+    border-radius: var(--radius-md);
+
+    text-align: center;
+}
+
+.pembayaran-nominal span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--primary-dark);
+}
+
+.pembayaran-nominal h4 {
+    font-family: var(--font-body);
+    font-size: 25px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+/* Payment Proof Preview */
+
+.pembayaran-preview-wrapper {
+    padding: 16px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.pembayaran-preview-image {
+    display: block;
+
+    width: auto;
+    max-width: 100%;
+    max-height: 320px;
+
+    margin: 0 auto;
+
+    object-fit: contain;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.pembayaran-preview-wrapper p {
+    overflow-wrap: anywhere;
+}
+
+/* Responsive Tablet */
+
+@media (max-width: 991.98px) {
+
+    .pembayaran-header .page-title {
+        font-size: 32px;
+    }
+
+}
+
+/* Responsive Mobile */
+
+@media (max-width: 767.98px) {
+
+    .pembayaran-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .pembayaran-header {
+        margin-bottom: 20px;
+    }
+
+    .pembayaran-header .page-title {
+        font-size: 28px;
+    }
+
+    .pembayaran-card .card-header,
+    .pembayaran-card .card-body {
+        padding: 16px;
+    }
+
+    .pembayaran-total-box {
+        min-height: 110px;
+        padding: 16px;
+    }
+
+    .pembayaran-total-box h3 {
+        font-size: 26px;
+    }
+
+    .pembayaran-method-detail {
+        padding: 16px;
+    }
+
+    .pembayaran-method-card {
+        min-height: 85px;
+        padding: 14px;
+    }
+
+}
+
+/* Responsive Small Mobile */
+
+@media (max-width: 575.98px) {
+
+    .pembayaran-info {
+        padding: 12px;
+    }
+
+    .pembayaran-bank-detail {
+        padding: 12px;
+    }
+
+    .pembayaran-qris-image {
+        max-width: 240px;
+    }
+
+    .pembayaran-nominal h4 {
+        font-size: 23px;
+    }
+
+    .pembayaran-preview-image {
+        max-height: 250px;
+    }
+
+    .pembayaran-card .master-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pembayaran-card .master-form-actions .btn {
+        width: 100%;
+    }
+
+}
+
+/* Payment History */
+
+.pembayaran-history-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.pembayaran-history-page .card-header {
+    padding: 18px 20px;
+}
+
+.pembayaran-history-page .card-body {
+    padding: 20px;
+}
+
+.pembayaran-history-page .action-group {
+    justify-content: center;
+}
+
+.pembayaran-history-page .table .badge {
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+
+    .pembayaran-history-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .pembayaran-history-page .card-header,
+    .pembayaran-history-page .card-body {
+        padding: 16px;
+    }
+
+}

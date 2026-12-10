@@ -1,272 +1,14 @@
-
 @extends('layouts.app')
 
-@section('title', 'Daftar | Dear Nails')
+@section('title', 'Daftar')
 
 @section('content')
-
-<style>
-    .dn-register-page {
-        background-color: #F6EEE7;
-        min-height: 85vh;
-        padding: 45px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .dn-register-card {
-        width: 100%;
-        max-width: 1100px;
-        display: grid;
-        grid-template-columns: 0.9fr 1.1fr;
-        background-color: #FFFFFF;
-        border: 1px solid #E5D8CD;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 8px 30px rgba(36, 33, 30, 0.06);
-    }
-
-    /* PANEL FOTO DAN BRANDING */
-
-    .dn-register-brand {
-        position: relative;
-        min-height: 650px;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #F5DFE7;
-    }
-
-    .dn-register-image {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-    }
-
-    .dn-brand-content {
-        position: absolute;
-        z-index: 1;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        padding: 90px 20px 45px;
-        text-align: center;
-
-        background: linear-gradient(
-            to bottom,
-            rgba(255, 255, 255, 0) 0%,
-            rgba(255, 255, 255, 0.35) 25%,
-            rgba(255, 255, 255, 0.75) 55%,
-            rgba(255, 255, 255, 0.96) 100%
-        );
-    }
-
-    .dn-brand-logo {
-        font-family: 'Playfair Display', serif;
-        font-size: 42px;
-        font-weight: 600;
-        color: #24211E;
-        margin-bottom: 5px;
-    }
-
-    .dn-brand-logo span {
-        color: #E83E96;
-    }
-
-    .dn-brand-subtitle {
-        font-size: 11px;
-        letter-spacing: 5px;
-        font-weight: 500;
-        color: #76505F;
-        margin-bottom: 22px;
-    }
-
-    .dn-brand-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 28px;
-        font-weight: 500;
-        line-height: 1.4;
-        color: #38262D;
-        margin-bottom: 8px;
-    }
-
-    .dn-brand-description {
-        color: #69515B;
-        font-size: 14px;
-        margin-bottom: 0;
-    }
-
-    /* PANEL FORM */
-
-    .dn-register-form {
-        padding: 45px 55px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-    }
-
-    .dn-form-heading {
-        font-family: 'Playfair Display', serif;
-        font-size: 36px;
-        font-weight: 500;
-        color: #24211E;
-        text-align: center;
-        margin-bottom: 32px;
-    }
-
-    .dn-register-form .form-label {
-        font-size: 14px;
-        font-weight: 500;
-        color: #24211E;
-        margin-bottom: 8px;
-    }
-
-    .dn-register-form .form-control {
-        height: 48px;
-        border: 1px solid #DCD3CD;
-        border-radius: 7px;
-        padding: 10px 14px;
-        font-size: 14px;
-        color: #24211E;
-        background-color: #FFFFFF;
-    }
-
-    .dn-register-form .form-control:focus {
-        border-color: #E83E96;
-        box-shadow: 0 0 0 3px rgba(232, 62, 150, 0.10);
-    }
-
-    .dn-register-form .form-control::placeholder {
-        color: #81766E;
-        font-size: 13px;
-    }
-
-    .dn-register-form .invalid-feedback {
-        font-size: 12px;
-    }
-
-    /* TOMBOL */
-
-    .dn-register-btn {
-        width: 100%;
-        height: 49px;
-        border: none;
-        border-radius: 7px;
-        background-color: #E83E96;
-        color: #FFFFFF;
-        font-size: 14px;
-        font-weight: 600;
-        transition: 0.2s;
-    }
-
-    .dn-register-btn:hover {
-        background-color: #C72D7C;
-        color: #FFFFFF;
-    }
-
-    /* LINK LOGIN */
-
-    .dn-login-text {
-        font-size: 13px;
-        color: #695F59;
-        text-align: center;
-        margin-top: 24px;
-        margin-bottom: 0;
-    }
-
-    .dn-login-link {
-        color: #C72D7C;
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    .dn-login-link:hover {
-        color: #A92368;
-        text-decoration: underline;
-    }
-
-    /* RESPONSIVE */
-
-    @media (max-width: 991px) {
-        .dn-register-form {
-            padding: 35px;
-        }
-
-        .dn-brand-logo {
-            font-size: 36px;
-        }
-
-        .dn-brand-title {
-            font-size: 24px;
-        }
-    }
-
-    @media (max-width: 767px) {
-        .dn-register-page {
-            padding: 30px 15px;
-        }
-
-        .dn-register-card {
-            max-width: 480px;
-            grid-template-columns: 1fr;
-        }
-
-        .dn-register-brand {
-            min-height: 300px;
-        }
-
-        .dn-brand-content {
-            padding: 55px 15px 22px;
-        }
-
-        .dn-brand-logo {
-            font-size: 32px;
-        }
-
-        .dn-brand-subtitle {
-            margin-bottom: 12px;
-        }
-
-        .dn-brand-title {
-            font-size: 22px;
-            margin-bottom: 5px;
-        }
-
-        .dn-brand-description {
-            font-size: 12px;
-        }
-
-        .dn-register-form {
-            padding: 30px 25px;
-        }
-
-        .dn-form-heading {
-            font-size: 30px;
-            margin-bottom: 25px;
-        }
-    }
-
-    @media (max-width: 576px) {
-        .dn-register-brand {
-            min-height: 250px;
-        }
-
-        .dn-register-form {
-            padding: 25px 20px;
-        }
-    }
-</style>
 
 <div class="dn-register-page">
 
     <div class="dn-register-card">
 
-        {{-- PANEL FOTO DAN BRANDING --}}
+        {{-- Foto dan branding --}}
         <div class="dn-register-brand">
 
             <img
@@ -296,12 +38,13 @@
 
         </div>
 
-        {{-- PANEL FORM --}}
+        {{-- Form registrasi --}}
         <div class="dn-register-form">
 
-            <h2 class="dn-form-heading">
-                Buat Akun
-            </h2>
+            <div class="auth-heading">
+                <h1 class="auth-title">Buat Akun</h1>
+                <p class="text-muted mb-0">Daftar untuk menikmati layanan Dear Nails.</p>
+            </div>
 
             <form method="POST" action="{{ route('register') }}">
 
@@ -326,7 +69,7 @@
                     >
 
                     @error('name')
-                        <div class="invalid-feedback">
+                        <div class="invalid-feedback d-block">
                             {{ $message }}
                         </div>
                     @enderror
@@ -352,7 +95,7 @@
                     >
 
                     @error('email')
-                        <div class="invalid-feedback">
+                        <div class="invalid-feedback d-block">
                             {{ $message }}
                         </div>
                     @enderror
@@ -366,18 +109,23 @@
                         Kata Sandi
                     </label>
 
-                    <input
-                        id="password"
-                        type="password"
-                        name="password"
-                        class="form-control @error('password') is-invalid @enderror"
-                        placeholder="Minimal 8 karakter"
-                        required
-                        autocomplete="new-password"
-                    >
+                    <div class="auth-password-field">
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            class="form-control @error('password') is-invalid @enderror"
+                            placeholder="Minimal 8 karakter"
+                            required
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="auth-password-toggle" data-password-target="password" aria-label="Tampilkan kata sandi" aria-pressed="false" aria-controls="password">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
 
                     @error('password')
-                        <div class="invalid-feedback">
+                        <div class="invalid-feedback d-block">
                             {{ $message }}
                         </div>
                     @enderror
@@ -391,18 +139,23 @@
                         Konfirmasi Kata Sandi
                     </label>
 
-                    <input
-                        id="password-confirm"
-                        type="password"
-                        name="password_confirmation"
-                        class="form-control @error('password_confirmation') is-invalid @enderror"
-                        placeholder="Ulangi kata sandi"
-                        required
-                        autocomplete="new-password"
-                    >
+                    <div class="auth-password-field">
+                        <input
+                            id="password-confirm"
+                            type="password"
+                            name="password_confirmation"
+                            class="form-control @error('password_confirmation') is-invalid @enderror"
+                            placeholder="Ulangi kata sandi"
+                            required
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="auth-password-toggle" data-password-target="password-confirm" aria-label="Tampilkan kata sandi" aria-pressed="false" aria-controls="password-confirm">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
 
                     @error('password_confirmation')
-                        <div class="invalid-feedback">
+                        <div class="invalid-feedback d-block">
                             {{ $message }}
                         </div>
                     @enderror
@@ -410,7 +163,7 @@
                 </div>
 
                 {{-- Tombol Daftar --}}
-                <button type="submit" class="dn-register-btn">
+                <button type="submit" class="btn btn-primary w-100 auth-submit">
                     Buat Akun
                 </button>
 
@@ -422,7 +175,7 @@
                 Sudah memiliki akun?
 
                 <a href="{{ route('login') }}"
-                   class="dn-login-link">
+                   class="auth-link fw-semibold">
                     Masuk
                 </a>
 
@@ -435,3 +188,20 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('[data-password-target]').forEach(button => {
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.dataset.passwordTarget);
+            if (!input) return;
+
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(show));
+            button.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            button.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    });
+</script>
+@endpush

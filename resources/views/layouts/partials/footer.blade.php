@@ -1,13 +1,12 @@
-<footer class="bg-white border-top py-3 px-4">
+<footer class="internal-footer">
 
-    <div class="d-flex flex-wrap justify-content-between
-                align-items-center gap-2">
+    <div class="internal-footer-content">
 
-        <small class="text-muted">
-            &copy; {{ date('Y') }} Nail Art Studio.
+        <small>
+            &copy; {{ date('Y') }} Dear Nails Studio.
         </small>
 
-        <small class="text-muted">
+        <small>
             All rights reserved.
         </small>
 

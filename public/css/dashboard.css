@@ -1,0 +1,555 @@
+/* Dashboard Admin */
+
+.admin-dashboard {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.admin-dashboard .dashboard-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Dashboard Date */
+
+.dashboard-date {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* Statistic Cards */
+
+.admin-dashboard .dashboard-stat-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 16px;
+}
+
+.dashboard-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 48px;
+    height: 48px;
+
+    background-color: var(--primary-light);
+    color: var(--primary);
+
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.dashboard-number {
+    font-family: var(--font-body);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+/* Dashboard Panel */
+
+.dashboard-panel-body {
+    padding: 24px;
+}
+
+.dashboard-panel-body h5 {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+/* Reservation Chart */
+
+.dashboard-chart {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    max-width: 100%;
+}
+
+.dashboard-chart canvas {
+    display: block;
+}
+
+.chart-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.chart-center h3 {
+    font-family: var(--font-body);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1.3;
+}
+
+.chart-center small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.chart-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dashboard-legend {
+    margin-top: 20px;
+}
+
+.dashboard-legend small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.dashboard-legend .fw-semibold {
+    font-size: 13px;
+    color: var(--dark);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Studio Information */
+
+.studio-card {
+    overflow: hidden;
+}
+
+.studio-image {
+    display: block;
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.studio-details {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.studio-card h4 {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--dark);
+}
+
+.studio-card hr {
+    border-color: var(--border);
+    opacity: 1;
+    margin: 18px 0;
+}
+
+.studio-card .border-end {
+    border-color: var(--border) !important;
+}
+
+.studio-card small {
+    font-size: 12px;
+}
+
+/* Dashboard Table */
+
+.dashboard-table {
+    width: 100%;
+    min-width: 720px;
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.dashboard-table thead th {
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.dashboard-table tbody td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.dashboard-table tbody tr:hover td {
+    background-color: #FCF9F7;
+}
+
+.dashboard-table .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 7px 10px;
+    white-space: nowrap;
+}
+
+.dashboard-table .btn-sm {
+    min-width: 32px;
+}
+
+.dashboard-table .btn-action {
+    width: 34px;
+    height: 34px;
+}
+
+/* Reservation Status */
+
+.dashboard-badge-confirmed {
+    background-color: #EDE7F6;
+    color: #695293;
+}
+
+/* Dashboard Customer */
+
+.customer-dashboard {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.customer-dashboard-header {
+    padding: 12px 0;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.customer-dashboard-header .page-title {
+    margin-bottom: 8px;
+}
+
+.customer-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Customer Statistics */
+
+.customer-stat-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 16px;
+}
+
+/* Customer Booking Card */
+
+.customer-booking-card {
+    overflow: hidden;
+}
+
+.customer-booking-image {
+    display: block;
+    width: 100%;
+    height: 270px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.customer-booking-content {
+    padding: 32px 28px;
+    text-align: center;
+}
+
+.customer-booking-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--primary-dark);
+    margin-bottom: 14px;
+}
+
+.customer-booking-title {
+    font-family: var(--font-heading);
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--dark);
+}
+
+.customer-booking-description {
+    max-width: 380px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+.customer-booking-btn {
+    padding: 10px 24px;
+}
+
+/* Customer Reservation Table */
+
+.customer-dashboard .dashboard-table {
+    min-width: 650px;
+}
+
+.customer-dashboard .empty-state {
+    padding: 32px 20px;
+}
+
+.customer-dashboard .empty-state h5 {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Dashboard Nailist */
+
+.nailist-dashboard {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.nailist-dashboard .dashboard-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.nailist-dashboard .dashboard-stat-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 16px;
+}
+
+/* Nailist Welcome Card */
+
+.nailist-welcome-card {
+    overflow: hidden;
+}
+
+.nailist-welcome-image {
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.nailist-welcome-content {
+    padding: 32px;
+    text-align: center;
+}
+
+.nailist-welcome-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--primary-dark);
+    margin-bottom: 14px;
+}
+
+.nailist-welcome-title {
+    font-family: var(--font-heading);
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--dark);
+    margin-bottom: 16px;
+}
+
+.nailist-welcome-description {
+    max-width: 380px;
+    margin: 0 auto 24px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+/* Responsive Tablet */
+
+@media (max-width: 991.98px) {
+
+    .dashboard-panel-body {
+        padding: 20px;
+    }
+
+    .admin-dashboard .dashboard-stat-body {
+        padding: 22px 16px;
+    }
+
+    .studio-image {
+        height: 250px;
+    }
+
+    .customer-booking-title {
+        font-size: 28px;
+    }
+
+}
+
+/* Responsive Mobile */
+
+@media (max-width: 767.98px) {
+
+    .dashboard-date {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .dashboard-panel-body {
+        padding: 18px;
+    }
+
+    .dashboard-number {
+        font-size: 26px;
+    }
+
+    .dashboard-label {
+        font-size: 12px;
+    }
+
+    .dashboard-legend small {
+        font-size: 11px;
+    }
+
+    .studio-image {
+        height: 220px;
+    }
+
+    .customer-dashboard {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .customer-booking-image {
+        height: 220px;
+    }
+
+    .customer-booking-title {
+        font-size: 26px;
+    }
+
+    .nailist-welcome-image {
+    height: 220px;
+    }
+
+    .nailist-welcome-content {
+        padding: 24px 20px;
+    }
+
+    .nailist-welcome-title {
+        font-size: 26px;
+    }
+}
+
+/* Responsive Small Mobile */
+
+@media (max-width: 575.98px) {
+
+    .admin-dashboard .dashboard-stat-body {
+        padding: 20px 12px;
+    }
+
+    .dashboard-panel-body {
+        padding: 16px;
+    }
+
+    .dashboard-number {
+        font-size: 24px;
+    }
+
+    .dashboard-label {
+        font-size: 11px;
+    }
+
+    .dashboard-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 19px;
+        border-radius: 10px;
+    }
+
+    .dashboard-chart {
+        width: 190px;
+        height: 190px;
+    }
+
+    .chart-center h3 {
+        font-size: 24px;
+    }
+
+    .chart-center small {
+        font-size: 10px;
+    }
+
+    .dashboard-legend {
+        margin-top: 16px;
+    }
+
+    .studio-image {
+        height: 180px;
+    }
+
+    .studio-card h4 {
+        font-size: 22px;
+    }
+
+    .customer-booking-image {
+        height: 190px;
+    }
+
+    .customer-booking-title {
+        font-size: 24px;
+    }
+
+    .customer-dashboard .card-body {
+        padding: 20px;
+    }
+
+    .nailist-dashboard .dashboard-stat-body {
+    padding: 20px 12px;
+    }
+
+    .nailist-welcome-image {
+        height: 190px;
+    }
+
+    .nailist-welcome-title {
+        font-size: 24px;
+    }
+
+    .nailist-welcome-description {
+        font-size: 13px;
+    }
+    
+}

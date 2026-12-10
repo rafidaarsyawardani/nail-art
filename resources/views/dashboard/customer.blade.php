@@ -7,11 +7,13 @@
 <div class="container customer-dashboard py-4">
 
     {{-- Judul halaman --}}
-    <div class="text-center mb-4">
+    <div class="customer-dashboard-header">
 
-        <h2 class="mb-2">Dashboard Saya</h2>
+        <h1 class="page-title">
+            Dashboard Saya
+        </h1>
 
-        <p class="text-muted mb-0">
+        <p class="page-description">
             Kelola dan pantau reservasi nail art kamu.
         </p>
 
@@ -38,6 +40,7 @@
         ];
     @endphp
 
+    {{-- Kartu statistik --}}
     <div class="row g-3 mb-4">
 
         @foreach($statistik as $item)
@@ -46,7 +49,7 @@
 
                 <div class="card customer-card h-100">
 
-                    <div class="card-body text-center py-4">
+                    <div class="card-body customer-stat-body">
 
                         <div class="dashboard-icon mx-auto mb-3">
                             <i class="bi {{ $item['icon'] }}"></i>
@@ -70,9 +73,8 @@
 
     </div>
 
-    {{-- Ajakan membuat reservasi --}}
-    <div class="card customer-card
-                customer-booking-card mb-4">
+    {{-- Banner reservasi --}}
+    <div class="card customer-card customer-booking-card mb-4">
 
         <div class="row g-0 align-items-center">
 
@@ -80,28 +82,31 @@
 
                 <img src="{{ asset('images/login-nail.jpg') }}"
                      class="customer-booking-image"
-                     alt="Koleksi nail art studio">
+                     alt="Koleksi nail art Dear Nails Studio">
 
             </div>
 
             <div class="col-md-7">
 
-                <div class="card-body text-center p-4">
+                <div class="card-body customer-booking-content">
+
+                    <p class="customer-booking-label">
+                        YOUR BEAUTY MOMENT
+                    </p>
 
                     <h2 class="customer-booking-title mb-3">
                         Your Next Nail Appointment
                     </h2>
 
-                    <p class="text-muted customer-booking-description
-                              mx-auto mb-4">
+                    <p class="customer-booking-description mx-auto mb-4">
 
-                        Pilih layanan favorit, nailist, dan jadwal
+                        Pilih layanan favorit, Nailist, dan jadwal
                         yang sesuai dengan keinginanmu.
 
                     </p>
 
                     <a href="{{ route('reservasi.create') }}"
-                       class="btn btn-primary px-4 py-2">
+                       class="btn btn-primary customer-booking-btn">
 
                         <i class="bi bi-calendar-plus me-2"></i>
                         Buat Reservasi
@@ -116,10 +121,10 @@
 
     </div>
 
-    {{-- Daftar reservasi terbaru --}}
+    {{-- Reservasi terbaru --}}
     <div class="card customer-card mb-4">
 
-        <div class="card-body p-4">
+        <div class="card-body dashboard-panel-body">
 
             <div class="d-flex flex-wrap
                         justify-content-between
@@ -171,7 +176,9 @@
 
                             <tr>
 
-                                <td>{{ $loop->iteration }}</td>
+                                <td>
+                                    {{ $loop->iteration }}
+                                </td>
 
                                 <td>
                                     {{ $item->nailist->nama_nailist }}
@@ -196,9 +203,7 @@
                                 </td>
 
                                 <td class="fw-medium">
-
                                     Rp{{ number_format($item->total_harga, 0, ',', '.') }}
-
                                 </td>
 
                                 <td>
@@ -206,43 +211,43 @@
                                     @switch($item->status)
 
                                         @case('pending')
-                                            <span class="badge bg-warning text-dark">
+                                            <span class="badge badge-soft-warning">
                                                 Menunggu Konfirmasi
                                             </span>
                                             @break
 
                                         @case('confirmed')
-                                            <span class="badge bg-success">
+                                            <span class="badge dashboard-badge-confirmed">
                                                 Dikonfirmasi
                                             </span>
                                             @break
 
                                         @case('in_progress')
-                                            <span class="badge bg-info text-dark">
+                                            <span class="badge badge-soft-info">
                                                 Sedang Dikerjakan
                                             </span>
                                             @break
 
                                         @case('completed')
-                                            <span class="badge bg-success">
+                                            <span class="badge badge-soft-success">
                                                 Selesai
                                             </span>
                                             @break
 
                                         @case('rejected')
-                                            <span class="badge bg-danger">
+                                            <span class="badge badge-soft-danger">
                                                 Ditolak
                                             </span>
                                             @break
 
                                         @case('cancelled')
-                                            <span class="badge bg-secondary">
+                                            <span class="badge badge-soft-secondary">
                                                 Dibatalkan
                                             </span>
                                             @break
 
                                         @default
-                                            <span class="badge bg-secondary">
+                                            <span class="badge badge-soft-secondary">
                                                 {{ ucfirst($item->status) }}
                                             </span>
 
@@ -253,7 +258,7 @@
                                 <td>
 
                                     <a href="{{ route('reservasi.show', $item->id) }}"
-                                       class="btn btn-outline-primary btn-sm"
+                                       class="btn btn-outline-primary btn-action"
                                        title="Detail Reservasi"
                                        aria-label="Detail Reservasi">
 
@@ -269,24 +274,29 @@
 
                             <tr>
 
-                                <td colspan="6" class="py-5">
+                                <td colspan="6">
 
-                                    <div class="dashboard-icon mx-auto mb-3">
-                                        <i class="bi bi-calendar-x"></i>
+                                    <div class="empty-state">
+
+                                        <div class="dashboard-icon mx-auto mb-3">
+                                            <i class="bi bi-calendar-x"></i>
+                                        </div>
+
+                                        <h5>Belum Ada Reservasi</h5>
+
+                                        <p class="mb-3">
+                                            Kamu belum memiliki riwayat reservasi.
+                                        </p>
+
+                                        <a href="{{ route('reservasi.create') }}"
+                                           class="btn btn-primary btn-sm">
+
+                                            <i class="bi bi-calendar-plus me-1"></i>
+                                            Buat Reservasi
+
+                                        </a>
+
                                     </div>
-
-                                    <h6>Belum Ada Reservasi</h6>
-
-                                    <p class="text-muted small">
-                                        Kamu belum memiliki riwayat reservasi.
-                                    </p>
-
-                                    <a href="{{ route('reservasi.create') }}"
-                                       class="btn btn-primary btn-sm">
-
-                                        Buat Reservasi
-
-                                    </a>
 
                                 </td>
 

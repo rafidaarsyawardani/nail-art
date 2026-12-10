@@ -20,23 +20,32 @@ class ReportController extends Controller
 
         ], [
             'tanggal_mulai' => 'required|date_format:Y-m-d',
-            'tanggal_akhir' => 'required|date_format:Y-m-d|after_or_equal:tanggal_mulai',
+
+            'tanggal_akhir' =>
+                'required|date_format:Y-m-d|after_or_equal:tanggal_mulai',
 
         ], [
+            'tanggal_mulai.required' =>
+                'Tanggal awal wajib diisi.',
+
             'tanggal_mulai.date_format' =>
                 'Format tanggal awal tidak valid.',
+
+            'tanggal_akhir.required' =>
+                'Tanggal akhir wajib diisi.',
 
             'tanggal_akhir.date_format' =>
                 'Format tanggal akhir tidak valid.',
 
             'tanggal_akhir.after_or_equal' =>
                 'Tanggal akhir tidak boleh sebelum tanggal awal.',
+
         ])->validate();
 
         $tanggalMulai = $periode['tanggal_mulai'];
         $tanggalAkhir = $periode['tanggal_akhir'];
 
-        // Ringkasan seluruh reservasi dalam periode
+        // Ringkasan reservasi dalam periode
         $ringkasan = DB::table('reservasi')
             ->whereDate('created_at', '>=', $tanggalMulai)
             ->whereDate('created_at', '<=', $tanggalAkhir)
@@ -52,9 +61,17 @@ class ReportController extends Controller
                     ), 0
                 ) as total_nilai_transaksi
             ")
+            ->selectRaw("
+                COUNT(
+                    CASE
+                        WHEN status = 'completed'
+                        THEN 1
+                    END
+                ) as total_selesai
+            ")
             ->first();
 
-        // Total pembayaran DP dan pelunasan terverifikasi
+        // Total pembayaran yang telah diverifikasi
         $ringkasan->total_dibayar = DB::table('pembayaran')
             ->where('status', 'terverifikasi')
             ->whereDate('waktu_verifikasi', '>=', $tanggalMulai)
@@ -69,15 +86,28 @@ class ReportController extends Controller
             ->whereDate('created_at', '<=', $tanggalAkhir)
             ->whereNotIn('status', [
                 'rejected',
-                'cancelled'
+                'cancelled',
             ])
             ->groupByRaw('DATE(created_at)')
             ->orderBy('tanggal')
             ->get();
 
+        // Grafik penerimaan pembayaran harian
+        $grafikPembayaran = DB::table('pembayaran')
+            ->selectRaw('DATE(waktu_verifikasi) as tanggal')
+            ->selectRaw('SUM(nominal) as total_pembayaran')
+            ->where('status', 'terverifikasi')
+            ->whereDate('waktu_verifikasi', '>=', $tanggalMulai)
+            ->whereDate('waktu_verifikasi', '<=', $tanggalAkhir)
+            ->groupByRaw('DATE(waktu_verifikasi)')
+            ->orderBy('tanggal')
+            ->get();
+
+        // Nilai maksimum grafik
         $nilaiMaksimumGrafik = max(
             1,
-            (float) $grafik->max('total_pendapatan')
+            (float) $grafik->max('total_pendapatan'),
+            (float) $grafikPembayaran->max('total_pembayaran')
         );
 
         // Lima layanan dengan jumlah pemesanan terbanyak
@@ -123,7 +153,7 @@ class ReportController extends Controller
             )
             ->whereNotIn('reservasi.status', [
                 'rejected',
-                'cancelled'
+                'cancelled',
             ])
             ->groupBy(
                 'layanan.id',
@@ -188,16 +218,17 @@ class ReportController extends Controller
             ->whereDate('created_at', '<=', $tanggalAkhir)
             ->count();
 
-        return view('reports.layanan-terlaris', compact(
-            'tanggalMulai',
-            'tanggalAkhir',
-            'ringkasan',
-            'grafik',
-            'nilaiMaksimumGrafik',
-            'layananTerlaris',
-            'transaksi',
-            'totalPembatalan',
-            'totalKonsultasi'
-        ));
+        return view('reports.layanan-terlaris', [
+            'tanggalMulai' => $tanggalMulai,
+            'tanggalAkhir' => $tanggalAkhir,
+            'ringkasan' => $ringkasan,
+            'grafik' => $grafik,
+            'grafikPembayaran' => $grafikPembayaran,
+            'nilaiMaksimumGrafik' => $nilaiMaksimumGrafik,
+            'layananTerlaris' => $layananTerlaris,
+            'transaksi' => $transaksi,
+            'totalPembatalan' => $totalPembatalan,
+            'totalKonsultasi' => $totalKonsultasi,
+        ]);
     }
 }

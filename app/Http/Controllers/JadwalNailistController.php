@@ -16,36 +16,114 @@ class JadwalNailistController extends Controller
     {
         $filter = $request->validate([
             'nailist_id' => 'nullable|integer|exists:nailist,id',
+            'tanggal' => 'nullable|date_format:Y-m-d',
+            'status' => 'nullable|in:tersedia,tidak_tersedia,dipesan,menunggu_konfirmasi,lewat',
             'sort' => 'nullable|in:asc,desc',
         ]);
 
         $sort = $filter['sort'] ?? 'desc';
+        $nailistId = $filter['nailist_id'] ?? null;
+        $tanggal = $filter['tanggal'] ?? null;
+        $status = $filter['status'] ?? null;
 
-        $data = JadwalNailist::with('nailist')
+        $sekarang = now();
+
+        $query = JadwalNailist::with('nailist')
             ->withCount('reservasi')
             ->withCount([
-                'reservasi as reservasi_aktif_count' => function ($query) {
-                    $query->whereNotIn('status', [
+                'reservasi as reservasi_aktif_count' => function ($q) {
+                    $q->whereNotIn('status', [
                         'rejected',
-                        'cancelled'
+                        'cancelled',
                     ]);
                 }
-            ])
-            ->when($filter['nailist_id'] ?? null, function ($query, $id) {
-                $query->where('nailist_id', $id);
-            })
-            ->orderBy('mulai', $sort)
+            ]);
+
+        // Filter nailist
+        if ($nailistId !== null) {
+            $query->where('nailist_id', $nailistId);
+        }
+
+        // Filter tanggal mulai jadwal
+        if ($tanggal !== null) {
+            $query->whereDate('mulai', $tanggal);
+        }
+
+        // Filter status jadwal
+        if ($status === 'dipesan') {
+
+            $query->where('status', 'dipesan');
+
+        } elseif ($status !== null) {
+
+            $query->where('status', '!=', 'dipesan');
+
+            if ($status === 'menunggu_konfirmasi') {
+
+                $query->whereHas('reservasi', function ($q) {
+                    $q->whereNotIn('status', [
+                        'rejected',
+                        'cancelled',
+                    ]);
+                });
+
+            } else {
+
+                $query->whereDoesntHave('reservasi', function ($q) {
+                    $q->whereNotIn('status', [
+                        'rejected',
+                        'cancelled',
+                    ]);
+                });
+
+                if ($status === 'lewat') {
+
+                    $query->where('selesai', '<=', $sekarang);
+
+                } elseif ($status === 'tersedia') {
+
+                    $query->where('status', 'tersedia')
+                        ->where('mulai', '>', $sekarang)
+                        ->where('selesai', '>', $sekarang)
+                        ->whereHas('nailist', function ($q) {
+                            $q->where('status_aktif', true);
+                        });
+
+                } elseif ($status === 'tidak_tersedia') {
+
+                    $query->where('selesai', '>', $sekarang)
+                        ->where(function ($q) use ($sekarang) {
+
+                            $q->where('status', 'tidak_tersedia')
+                                ->orWhere('mulai', '<=', $sekarang)
+                                ->orWhereHas('nailist', function ($n) {
+                                    $n->where('status_aktif', false);
+                                });
+
+                        });
+
+                }
+
+            }
+
+        }
+
+        $data = $query->orderBy('mulai', $sort)
             ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
 
-        $nailist = Nailist::orderBy('nama_nailist')->get();
+        $nailist = Nailist::orderBy('nama_nailist')
+            ->get();
 
-        return view('jadwal-nailist.index', compact(
-            'data',
-            'nailist',
-            'sort'
-        ));
+        return view('jadwal-nailist.index', [
+            'data' => $data,
+            'nailist' => $nailist,
+            'sort' => $sort,
+            'nailistId' => $nailistId,
+            'tanggal' => $tanggal,
+            'status' => $status,
+        ]);
     }
 
     // Menampilkan form tambah jadwal
@@ -55,7 +133,9 @@ class JadwalNailistController extends Controller
             ->orderBy('nama_nailist')
             ->get();
 
-        return view('jadwal-nailist.create', compact('nailist'));
+        return view('jadwal-nailist.create', [
+            'nailist' => $nailist,
+        ]);
     }
 
     // Menyimpan jadwal baru
@@ -88,12 +168,14 @@ class JadwalNailistController extends Controller
             $nailist = Nailist::lockForUpdate()
                 ->findOrFail($data['nailist_id']);
 
+            // Memastikan nailist masih aktif
             if (!$nailist->status_aktif) {
                 throw ValidationException::withMessages([
                     'nailist_id' => 'Nailist tidak aktif.'
                 ]);
             }
 
+            // Memeriksa bentrok jadwal
             $this->cekBentrok($data);
 
             JadwalNailist::create($data);
@@ -107,14 +189,30 @@ class JadwalNailistController extends Controller
     public function edit(string $id)
     {
         $jadwal = JadwalNailist::with('nailist')
+            ->withCount('reservasi')
             ->findOrFail($id);
 
+        // Jadwal yang digunakan tidak dapat diedit
         if ($this->sudahDipesan($jadwal)) {
             return redirect()->route('jadwal-nailist.index')
-                ->with('error', 'Jadwal sudah digunakan dalam reservasi.');
+                ->with(
+                    'error',
+                    'Jadwal sudah digunakan dalam reservasi.'
+                );
         }
 
-        return view('jadwal-nailist.edit', compact('jadwal'));
+        // Jadwal yang sudah dimulai tidak dapat diedit
+        if ($jadwal->mulai->lte(now())) {
+            return redirect()->route('jadwal-nailist.index')
+                ->with(
+                    'error',
+                    'Jadwal yang sudah dimulai tidak dapat diedit.'
+                );
+        }
+
+        return view('jadwal-nailist.edit', [
+            'jadwal' => $jadwal,
+        ]);
     }
 
     // Memperbarui jadwal
@@ -147,14 +245,25 @@ class JadwalNailistController extends Controller
             $jadwal = JadwalNailist::lockForUpdate()
                 ->findOrFail($id);
 
+            // Mencegah perubahan jadwal yang sudah dimulai
+            if ($jadwal->mulai->lte(now())) {
+                throw ValidationException::withMessages([
+                    'jadwal' => 'Jadwal yang sudah dimulai tidak dapat diperbarui.'
+                ]);
+            }
+
+            // Mencegah perubahan jadwal yang sudah digunakan
             if ($this->sudahDipesan($jadwal)) {
                 throw ValidationException::withMessages([
                     'jadwal' => 'Jadwal sudah digunakan dalam reservasi.'
                 ]);
             }
 
-            if (!$nailist->status_aktif &&
-                $data['status'] === 'tersedia') {
+            // Nailist nonaktif tidak dapat memiliki jadwal tersedia
+            if (
+                !$nailist->status_aktif &&
+                $data['status'] === 'tersedia'
+            ) {
                 throw ValidationException::withMessages([
                     'status' => 'Nailist tidak aktif.'
                 ]);
@@ -173,8 +282,10 @@ class JadwalNailistController extends Controller
                 ]);
             }
 
+            // Nailist pada jadwal tidak dapat diganti
             $data['nailist_id'] = $jadwal->nailist_id;
 
+            // Memeriksa bentrok dengan jadwal lainnya
             $this->cekBentrok($data, $jadwal->id);
 
             $jadwal->update($data);
@@ -188,6 +299,7 @@ class JadwalNailistController extends Controller
     public function destroy(string $id)
     {
         try {
+
             DB::transaction(function () use ($id) {
 
                 $awal = JadwalNailist::findOrFail($id);
@@ -198,6 +310,14 @@ class JadwalNailistController extends Controller
                 $jadwal = JadwalNailist::lockForUpdate()
                     ->findOrFail($id);
 
+                // Mencegah penghapusan jadwal yang sudah dipesan
+                if ($jadwal->status === 'dipesan') {
+                    throw ValidationException::withMessages([
+                        'jadwal' => 'Jadwal yang sudah dipesan tidak dapat dihapus.'
+                    ]);
+                }
+
+                // Melindungi riwayat reservasi
                 if ($jadwal->reservasi()->exists()) {
                     throw ValidationException::withMessages([
                         'jadwal' => 'Jadwal tidak dapat dihapus karena memiliki riwayat reservasi.'
@@ -209,6 +329,7 @@ class JadwalNailistController extends Controller
 
         } catch (QueryException $e) {
 
+            // Menangani pelanggaran foreign key PostgreSQL
             if ((string) $e->getCode() !== '23503') {
                 throw $e;
             }
@@ -251,7 +372,7 @@ class JadwalNailistController extends Controller
             $jadwal->reservasi()
                 ->whereNotIn('status', [
                     'rejected',
-                    'cancelled'
+                    'cancelled',
                 ])
                 ->exists();
     }

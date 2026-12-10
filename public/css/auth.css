@@ -1,0 +1,329 @@
+/* Authentication */
+
+.auth-section,
+.dn-register-page {
+    background-color: var(--cream);
+    padding: 48px 0;
+}
+
+.auth-card,
+.dn-register-card {
+    width: 100%;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.auth-card {
+    max-width: 960px;
+}
+
+.auth-image-panel {
+    position: relative;
+    min-height: 460px;
+}
+
+.auth-image,
+.dn-register-image {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Form */
+
+.auth-form,
+.dn-register-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 40px 48px;
+    font-size: 14px;
+}
+
+.auth-form {
+    height: 100%;
+}
+
+.auth-heading {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.auth-title,
+.dn-form-heading {
+    font-family: var(--font-heading);
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.auth-form .form-label,
+.dn-register-form .form-label {
+    margin-bottom: 7px;
+    font-weight: 500;
+}
+
+.auth-form .form-control,
+.dn-register-form .form-control {
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 14px;
+    border-radius: var(--radius-sm);
+}
+
+.auth-form .form-control:focus,
+.dn-register-form .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(232, 62, 150, 0.12);
+}
+
+.auth-form .form-control.is-invalid,
+.dn-register-form .form-control.is-invalid {
+    border-color: var(--danger);
+}
+
+.auth-form .form-control.is-invalid:focus,
+.dn-register-form .form-control.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
+}
+
+.auth-form .form-control::placeholder,
+.dn-register-form .form-control::placeholder {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Password toggle */
+
+.auth-password-field {
+    position: relative;
+}
+
+.auth-password-field .form-control {
+    padding-right: 48px;
+}
+
+.auth-password-field .form-control.is-invalid {
+    background-position: right 46px center;
+    padding-right: 76px;
+}
+
+.auth-password-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    border-radius: var(--radius-sm);
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.auth-password-toggle:hover {
+    color: var(--primary-dark);
+}
+
+.auth-password-toggle:focus-visible {
+    outline: 2px solid var(--primary-dark);
+    outline-offset: -4px;
+}
+
+/* Buttons and links */
+
+.auth-submit {
+    min-height: 48px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+}
+
+.auth-link,
+.dn-login-link {
+    color: var(--primary-dark);
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.auth-link:hover,
+.dn-login-link:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+.auth-register,
+.dn-login-text {
+    text-align: center;
+    margin: 24px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Registration */
+
+.dn-register-page {
+    padding-left: 12px;
+    padding-right: 12px;
+    display: flex;
+    justify-content: center;
+}
+
+.dn-register-card {
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.dn-register-brand {
+    position: relative;
+    min-height: 650px;
+    overflow: hidden;
+    background-color: var(--primary-light);
+}
+
+.dn-brand-content {
+    position: absolute;
+    z-index: 1;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 90px 20px 40px;
+    text-align: center;
+    background: linear-gradient(to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0.75) 55%,
+        rgba(255, 255, 255, 0.96));
+}
+
+.dn-brand-logo {
+    font-family: var(--font-heading);
+    font-size: 42px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 5px;
+}
+
+.dn-brand-logo span {
+    color: var(--primary);
+}
+
+.dn-brand-subtitle {
+    font-size: 11px;
+    letter-spacing: 5px;
+    font-weight: 500;
+    color: #76505F;
+    margin-bottom: 22px;
+}
+
+.dn-brand-title {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--dark);
+    margin-bottom: 8px;
+}
+
+.dn-brand-description {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Responsive Tablet */
+
+@media (max-width: 991.98px) {
+    .auth-form,
+    .dn-register-form {
+        padding: 35px;
+    }
+
+    .dn-brand-logo {
+        font-size: 36px;
+    }
+
+    .dn-brand-title {
+        font-size: 24px;
+    }
+}
+
+/* Responsive Mobile */
+
+@media (max-width: 767.98px) {
+    .auth-section,
+    .dn-register-page {
+        padding-top: 32px;
+        padding-bottom: 32px;
+    }
+
+    .auth-card,
+    .dn-register-card {
+        max-width: 480px;
+    }
+
+    .dn-register-card {
+        grid-template-columns: 1fr;
+    }
+
+    .dn-register-brand {
+        min-height: 300px;
+    }
+
+    .dn-brand-content {
+        padding: 55px 15px 22px;
+    }
+
+    .dn-brand-logo {
+        font-size: 32px;
+    }
+
+    .dn-brand-subtitle {
+        margin-bottom: 12px;
+    }
+
+    .dn-brand-title {
+        font-size: 22px;
+    }
+
+    .dn-brand-description {
+        font-size: 12px;
+    }
+
+    .auth-form,
+    .dn-register-form {
+        padding: 30px 25px;
+    }
+
+    .auth-title {
+        font-size: 30px;
+    }
+
+    .auth-heading {
+        margin-bottom: 24px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .auth-form,
+    .dn-register-form {
+        padding: 24px 20px;
+    }
+
+    .dn-register-brand {
+        min-height: 250px;
+    }
+}

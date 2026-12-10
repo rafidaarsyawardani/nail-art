@@ -18,14 +18,27 @@ class KonsultasiController extends Controller
     {
         $role = session('user_role');
 
+        $filter = $request->validate([
+            'cari' => 'nullable|string|max:100',
+            'status' => 'nullable|in:pending,responded,completed',
+            'kategori_id' => 'nullable|integer|exists:kategori_layanan,id',
+            'tanggal' => 'nullable|date_format:Y-m-d',
+        ]);
+
+        $cari = $filter['cari'] ?? null;
+        $status = $filter['status'] ?? null;
+        $kategoriId = $filter['kategori_id'] ?? null;
+        $tanggal = $filter['tanggal'] ?? null;
+
         $query = Konsultasi::with([
             'user',
             'nailist',
             'kategori',
             'layanan',
-            'pemberiRespons'
-        ])->latest();
+            'pemberiRespons',
+        ]);
 
+        // Membatasi data berdasarkan role
         if ($role === 'customer') {
 
             $query->where(
@@ -51,14 +64,99 @@ class KonsultasiController extends Controller
         } elseif ($role !== 'admin') {
 
             abort(403, 'Akses ditolak.');
+
         }
 
-        $data = $query->paginate(10);
+        // Pencarian konsultasi
+        if ($cari !== null) {
 
-        return view('konsultasi.index', compact(
-            'data',
-            'role'
-        ));
+            $query->where(function ($q) use ($cari, $role) {
+
+                $q->whereHas('kategori', function ($kategori) use ($cari) {
+
+                    $kategori->where(
+                        'nama_kategori',
+                        'ilike',
+                        '%' . $cari . '%'
+                    );
+
+                });
+
+                $q->orWhereHas('layanan', function ($layanan) use ($cari) {
+
+                    $layanan->where(
+                        'nama_layanan',
+                        'ilike',
+                        '%' . $cari . '%'
+                    );
+
+                });
+
+                if ($role !== 'customer') {
+
+                    $q->orWhereHas('user', function ($user) use ($cari) {
+
+                        $user->where(
+                            'name',
+                            'ilike',
+                            '%' . $cari . '%'
+                        );
+
+                    });
+
+                }
+
+                if ($role !== 'nailist') {
+
+                    $q->orWhereHas('nailist', function ($nailist) use ($cari) {
+
+                        $nailist->where(
+                            'nama_nailist',
+                            'ilike',
+                            '%' . $cari . '%'
+                        );
+
+                    });
+
+                }
+
+            });
+
+        }
+
+        // Filter status konsultasi
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        // Filter kategori layanan
+        if ($kategoriId !== null) {
+            $query->where('kategori_id', $kategoriId);
+        }
+
+        // Filter tanggal pengajuan
+        if ($tanggal !== null) {
+            $query->whereDate('created_at', $tanggal);
+        }
+
+        $data = $query->latest()
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $kategori = KategoriLayanan::orderBy(
+            'nama_kategori'
+        )->get();
+
+        return view('konsultasi.index', [
+            'data' => $data,
+            'role' => $role,
+            'cari' => $cari,
+            'status' => $status,
+            'kategori' => $kategori,
+            'kategoriId' => $kategoriId,
+            'tanggal' => $tanggal,
+        ]);
     }
 
     // Form pengajuan konsultasi Customer
@@ -73,7 +171,9 @@ class KonsultasiController extends Controller
         // Nailist aktif yang memiliki akun login
         $nailist = Nailist::where('status_aktif', true)
             ->whereHas('user.userRole.role', function ($query) {
+
                 $query->where('nama_role', 'nailist');
+
             })
             ->orderBy('nama_nailist')
             ->get();
@@ -82,10 +182,10 @@ class KonsultasiController extends Controller
             'nama_kategori'
         )->get();
 
-        return view('konsultasi.create', compact(
-            'nailist',
-            'kategori'
-        ));
+        return view('konsultasi.create', [
+            'nailist' => $nailist,
+            'kategori' => $kategori,
+        ]);
     }
 
     // Menyimpan pengajuan konsultasi
@@ -154,7 +254,9 @@ class KonsultasiController extends Controller
                 // Memastikan Nailist aktif dan memiliki akun
                 $nailist = Nailist::where('status_aktif', true)
                     ->whereHas('user.userRole.role', function ($query) {
+
                         $query->where('nama_role', 'nailist');
+
                     })
                     ->lockForUpdate()
                     ->find($data['nailist_id']);
@@ -165,9 +267,10 @@ class KonsultasiController extends Controller
                         'nailist_id' =>
                             'Nailist tidak aktif atau belum memiliki akun login.'
                     ]);
+
                 }
 
-                // Menyimpan foto secara privat
+                // Menyimpan foto kondisi secara privat
                 $fotoKondisi = $request->file('foto_kondisi')
                     ->store('konsultasi/kondisi', 'local');
 
@@ -177,8 +280,10 @@ class KonsultasiController extends Controller
                         'foto_kondisi' =>
                             'Foto kondisi gagal disimpan.'
                     ]);
+
                 }
 
+                // Menyimpan foto referensi jika tersedia
                 if ($request->hasFile('foto_referensi')) {
 
                     $fotoReferensi = $request
@@ -191,9 +296,12 @@ class KonsultasiController extends Controller
                             'foto_referensi' =>
                                 'Foto referensi gagal disimpan.'
                         ]);
+
                     }
+
                 }
 
+                // Menyimpan data konsultasi
                 return Konsultasi::create([
                     'user_id' => $request->user()->id,
                     'nailist_id' => $nailist->id,
@@ -206,6 +314,7 @@ class KonsultasiController extends Controller
                         $data['permintaan_khusus'] ?? null,
                     'status' => 'pending',
                 ]);
+
             });
 
         } catch (\Throwable $e) {
@@ -220,6 +329,7 @@ class KonsultasiController extends Controller
             }
 
             throw $e;
+
         }
 
         return redirect()
@@ -240,7 +350,7 @@ class KonsultasiController extends Controller
             'nailist',
             'kategori',
             'layanan',
-            'pemberiRespons'
+            'pemberiRespons',
         ])->findOrFail($id);
 
         $this->periksaAkses($request, $konsultasi);
@@ -256,13 +366,14 @@ class KonsultasiController extends Controller
             $layanan = Layanan::where('status_aktif', true)
                 ->orderBy('nama_layanan')
                 ->get();
+
         }
 
-        return view('konsultasi.show', compact(
-            'konsultasi',
-            'role',
-            'layanan'
-        ));
+        return view('konsultasi.show', [
+            'konsultasi' => $konsultasi,
+            'role' => $role,
+            'layanan' => $layanan,
+        ]);
     }
 
     // Nailist memberikan respons konsultasi
@@ -326,6 +437,7 @@ class KonsultasiController extends Controller
                     'status' =>
                         'Konsultasi ini sudah direspons.'
                 ]);
+
             }
 
             // Memastikan layanan masih aktif
@@ -338,6 +450,7 @@ class KonsultasiController extends Controller
                     'layanan_id' =>
                         'Layanan tidak aktif atau tidak tersedia.'
                 ]);
+
             }
 
             // Menyimpan respons konsultasi
@@ -353,6 +466,7 @@ class KonsultasiController extends Controller
                 'responded_by' => $request->user()->id,
                 'responded_at' => now(),
             ]);
+
         });
 
         return redirect()
@@ -377,25 +491,28 @@ class KonsultasiController extends Controller
             $konsultasi = Konsultasi::lockForUpdate()
                 ->findOrFail($id);
 
-            // Customer hanya dapat menyelesaikan konsultasi miliknya
+            // Memeriksa kepemilikan konsultasi
             abort_unless(
                 $konsultasi->user_id == $request->user()->id,
                 403,
                 'Akses ditolak.'
             );
 
+            // Memastikan konsultasi sudah direspons
             if ($konsultasi->status !== 'responded') {
 
                 throw ValidationException::withMessages([
                     'status' =>
                         'Hanya konsultasi yang sudah direspons yang dapat diselesaikan.'
                 ]);
+
             }
 
             $konsultasi->update([
                 'status' => 'completed',
                 'completed_at' => now(),
             ]);
+
         });
 
         return redirect()
@@ -472,6 +589,7 @@ class KonsultasiController extends Controller
         } elseif ($role !== 'admin') {
 
             abort(403, 'Akses ditolak.');
+
         }
     }
 

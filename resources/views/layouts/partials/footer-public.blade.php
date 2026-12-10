@@ -1,48 +1,45 @@
-<footer class="nail-footer py-5">
+<footer class="nail-footer">
 
     <div class="container">
 
-        <div class="row gy-4">
+        <div class="footer-grid">
 
-            {{-- Informasi website --}}
-            <div class="col-lg-5 col-md-6">
+            {{-- Informasi studio --}}
+            <div class="footer-about">
 
                 <a href="{{ url('/') }}" class="footer-brand">
-                    Nail Art<span>.</span>
+                    Dear Nails<span>.</span>
                 </a>
 
-                <p class="mt-3 mb-2">
+                <p class="footer-tagline">
                     Beautiful nails, beautiful you.
                 </p>
 
-                <p>
-                    Wujudkan desain kuku impianmu dengan
-                    layanan nail art yang sesuai dengan
-                    gaya dan kepribadianmu.
+                <p class="footer-description">
+                    Wujudkan desain kuku impianmu <br>
+                    sesuai gaya dan kepribadianmu.
                 </p>
 
             </div>
 
             {{-- Navigasi --}}
-            <div class="col-lg-3 col-md-6">
+            <div class="footer-about">
 
-                <h6 class="fw-semibold mb-4">
-                    NAVIGASI
-                </h6>
+                <h6 class="footer-heading">Navigasi</h6>
 
-                <ul class="list-unstyled">
+                <ul class="footer-links">
 
-                    <li class="mb-3">
+                    <li>
                         <a href="{{ url('/') }}">Beranda</a>
                     </li>
 
-                    <li class="mb-3">
+                    <li>
                         <a href="{{ route('layanan.index') }}">
                             Layanan
                         </a>
                     </li>
 
-                    <li class="mb-3">
+                    <li>
                         <a href="{{ auth()->check()
                             ? route('reservasi.create')
                             : route('login') }}">
@@ -50,10 +47,10 @@
                         </a>
                     </li>
 
-                    @if(Route::has('konsultasi.index'))
-                        <li class="mb-3">
+                    @if(Route::has('konsultasi.create'))
+                        <li>
                             <a href="{{ auth()->check()
-                                ? route('konsultasi.index')
+                                ? route('konsultasi.create')
                                 : route('login') }}">
                                 Konsultasi
                             </a>
@@ -64,38 +61,43 @@
 
             </div>
 
-            {{-- Informasi layanan --}}
-            <div class="col-lg-4 col-md-6">
+            {{-- Layanan --}}
+            <div class="footer-about">
 
-                <h6 class="fw-semibold mb-4">
-                    LAYANAN KAMI
-                </h6>
+                <h6 class="footer-heading">Layanan Kami</h6>
 
-                <ul class="list-unstyled">
-
-                    <li class="mb-3">Press-On Nails</li>
-
-                    <li class="mb-3">Nail Art</li>
-
-                    <li class="mb-3">Manicure</li>
-
-                    <li class="mb-3">Pedicure</li>
-
+                <ul class="footer-links">
+                    <li>Press-On Nails</li>
+                    <li>Nail Art</li>
+                    <li>Manicure</li>
+                    <li>Pedicure</li>
                 </ul>
+
+            </div>
+
+            {{-- Customer Service --}}
+            <div class="footer-about">
+
+                <h6 class="footer-heading">Customer Service</h6>
+
+                <a href="https://wa.me/6285735589650"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="footer-contact">
+
+                    <i class="bi bi-whatsapp"></i>
+                    <span>0857-3558-9650 (Admin)</span>
+
+                </a>
 
             </div>
 
         </div>
 
-        <hr class="my-4">
-
-        <div class="text-center">
-
-            <small>
-                &copy; {{ date('Y') }} Nail Art Studio.
-                All rights reserved.
-            </small>
-
+        {{-- Copyright --}}
+        <div class="footer-bottom">
+            &copy; {{ date('Y') }} Dear Nails Studio.
+            All rights reserved.
         </div>
 
     </div>

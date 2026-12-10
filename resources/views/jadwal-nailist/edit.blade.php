@@ -6,22 +6,39 @@
 
 <div class="container-fluid">
 
-    <div class="mb-4">
-        <h2>Edit Jadwal Nailist</h2>
-        <p class="text-muted">
-            Perbarui jadwal dan ketersediaan nailist.
-        </p>
+    {{-- Judul halaman --}}
+    <div class="page-header">
+
+        <div>
+
+            <h1 class="page-title">
+                Edit Jadwal Nailist
+            </h1>
+
+            <p class="page-description">
+                Perbarui jadwal dan ketersediaan nailist.
+            </p>
+
+        </div>
+
     </div>
 
-    @error('jadwal')
-        <div class="alert alert-danger">
-            {{ $message }}
+    {{-- Form edit jadwal --}}
+    <div class="card master-form-card">
+
+        <div class="card-header">
+
+            <h5 class="fw-semibold mb-1">
+                Informasi Jadwal
+            </h5>
+
+            <p class="text-muted small mb-0">
+                Sesuaikan waktu dan status ketersediaan nailist.
+            </p>
+
         </div>
-    @enderror
 
-    <div class="card">
-
-        <div class="card-body p-4">
+        <div class="card-body">
 
             <form action="{{ route('jadwal-nailist.update', $jadwal->id) }}"
                   method="POST">

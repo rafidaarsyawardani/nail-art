@@ -6,16 +6,35 @@
 
 <div class="container-fluid">
 
-    <div class="mb-4">
-        <h2>Tambah Kategori Layanan</h2>
-        <p class="text-muted">
-            Tambahkan kategori layanan baru.
-        </p>
+    {{-- Judul halaman --}}
+    <div class="page-header">
+
+        <div>
+
+            <h1 class="page-title">
+                Tambah Kategori Layanan
+            </h1>
+
+            <p class="page-description">
+                Tambahkan kategori layanan baru Dear Nails Studio.
+            </p>
+
+        </div>
+
     </div>
 
-    <div class="card">
+    {{-- Form tambah kategori --}}
+    <div class="card master-form-card">
 
-        <div class="card-body p-4">
+        <div class="card-header">
+
+            <h5 class="mb-0">
+                Informasi Kategori
+            </h5>
+
+        </div>
+
+        <div class="card-body">
 
             <form action="{{ route('kategori-layanan.store') }}"
                   method="POST">
@@ -24,17 +43,23 @@
 
                 @include('kategori-layanan.form')
 
-                <div class="d-flex gap-2 mt-4">
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save me-1"></i>
-                        Simpan
-                    </button>
+                {{-- Tombol aksi --}}
+                <div class="master-form-actions">
 
                     <a href="{{ route('kategori-layanan.index') }}"
                        class="btn btn-outline-secondary">
+
+                        <i class="bi bi-arrow-left me-2"></i>
                         Kembali
+
                     </a>
+
+                    <button type="submit" class="btn btn-primary">
+
+                        <i class="bi bi-check-lg me-2"></i>
+                        Simpan
+
+                    </button>
 
                 </div>
 

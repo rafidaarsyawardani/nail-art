@@ -3,45 +3,85 @@
 @section('title', 'Daftar Konsultasi')
 
 @section('content')
-<div class="container">
+
+@php
+    $daftarStatus = [
+        'pending' => 'Menunggu Respons',
+        'responded' => 'Sudah Direspons',
+        'completed' => 'Selesai',
+    ];
+
+    $warnaStatus = [
+        'pending' => 'badge-soft-warning',
+        'responded' => 'badge-soft-info',
+        'completed' => 'badge-soft-success',
+    ];
+
+    $jumlahKolom = $role === 'admin' ? 9 : 8;
+
+    $adaFilter = request()->anyFilled([
+        'cari',
+        'status',
+        'kategori_id',
+        'tanggal',
+    ]);
+
+    $urlIndex = url()->current();
+
+    $placeholderCari = match ($role) {
+        'customer' => 'Nama nailist, kategori, atau layanan',
+        'nailist' => 'Nama customer, kategori, atau layanan',
+        default => 'Nama customer, nailist, atau layanan',
+    };
+@endphp
+
+<div class="{{ $role === 'customer'
+    ? 'container py-4 konsultasi-history-page'
+    : 'container-fluid' }}">
 
     {{-- Judul halaman --}}
-    <div class="d-flex flex-wrap justify-content-between
-                align-items-center gap-3 mb-4">
+    <div class="page-header">
 
         <div>
 
-            <h3>
+            <h1 class="page-title">
+
                 @if($role === 'customer')
-                    Riwayat Konsultasi Saya
+                    Riwayat Konsultasi
                 @elseif($role === 'nailist')
                     Konsultasi Saya
                 @else
-                    Daftar Konsultasi Nail Art
+                    Konsultasi Nail Art
                 @endif
-            </h3>
 
-            <p class="text-muted mb-0">
+            </h1>
+
+            <p class="page-description">
 
                 @if($role === 'customer')
-                    Riwayat konsultasi yang pernah kamu ajukan.
+
+                    Pantau pengajuan konsultasi dan rekomendasi nail art kamu.
+
                 @elseif($role === 'nailist')
-                    Daftar konsultasi Customer yang ditugaskan kepadamu.
+
+                    Kelola konsultasi customer dan berikan rekomendasi layanan.
+
                 @else
-                    Pemantauan seluruh konsultasi Customer dan Nailist.
+
+                    Pantau seluruh konsultasi antara customer dan nailist.
+
                 @endif
 
             </p>
 
         </div>
 
-        {{-- Pengajuan khusus Customer --}}
         @if($role === 'customer')
 
             <a href="{{ route('konsultasi.create') }}"
                class="btn btn-primary">
 
-                <i class="bi bi-plus-circle"></i>
+                <i class="bi bi-plus-lg me-2"></i>
                 Ajukan Konsultasi
 
             </a>
@@ -52,180 +92,419 @@
 
     {{-- Notifikasi berhasil --}}
     @if(session('success'))
-        <div class="alert alert-success">
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <i class="bi bi-check-circle me-2"></i>
+
             {{ session('success') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
         </div>
+
     @endif
 
     {{-- Notifikasi gagal --}}
     @if(session('error'))
-        <div class="alert alert-danger">
+
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+
             {{ session('error') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
         </div>
+
     @endif
 
-    {{-- Pesan validasi --}}
+    {{-- Validasi --}}
     @if($errors->any())
+
         <div class="alert alert-danger">
 
             <ul class="mb-0">
+
                 @foreach($errors->all() as $error)
+
                     <li>{{ $error }}</li>
+
                 @endforeach
+
             </ul>
 
         </div>
+
     @endif
 
-    {{-- Informasi khusus Admin --}}
+    {{-- Informasi khusus admin --}}
     @if($role === 'admin')
 
-        <div class="alert alert-info">
+        <div class="konsultasi-notice mb-4">
 
-            <i class="bi bi-info-circle"></i>
+            <div class="konsultasi-notice-icon">
 
-            Administrator hanya memantau konsultasi.
-            Respons dan rekomendasi diberikan oleh Nailist
-            yang dipilih Customer.
+                <i class="bi bi-info-circle"></i>
+
+            </div>
+
+            <div>
+
+                <h6>Pemantauan Konsultasi</h6>
+
+                <p>
+                    Admin hanya memantau proses konsultasi.
+                    Respons dan rekomendasi layanan diberikan
+                    oleh nailist yang dipilih customer.
+                </p>
+
+            </div>
 
         </div>
 
     @endif
 
-    {{-- Tabel konsultasi --}}
-    <div class="card shadow-sm">
+    {{-- Daftar konsultasi --}}
+    <div class="card mb-4">
+
+        <div class="card-header d-flex flex-wrap
+                    justify-content-between align-items-center gap-2">
+
+            <div>
+
+                <h5 class="fw-semibold mb-1">
+                    Daftar Konsultasi
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Informasi pengajuan dan rekomendasi konsultasi nail art.
+                </p>
+
+            </div>
+
+            <span class="badge badge-soft-primary">
+
+                {{ $data->total() }} konsultasi
+
+            </span>
+
+        </div>
 
         <div class="card-body">
 
-            @if($data->isEmpty())
+            {{-- Filter konsultasi --}}
+            <form action="{{ $urlIndex }}"
+                  method="GET"
+                  class="mb-4">
 
-                <div class="text-center py-5">
+                <div class="row g-3 align-items-end">
 
-                    <i class="bi bi-chat-dots fs-1 text-muted"></i>
+                    {{-- Pencarian --}}
+                    <div class="col-xl-6 col-md-6">
 
-                    <h5 class="mt-3">
-                        Belum Ada Konsultasi
-                    </h5>
+                        <label for="cari" class="form-label">
+                            Cari Konsultasi
+                        </label>
 
-                    <p class="text-muted mb-3">
+                        <div class="input-group">
 
-                        @if($role === 'customer')
-                            Kamu belum pernah mengajukan konsultasi.
-                        @elseif($role === 'nailist')
-                            Belum ada konsultasi yang ditugaskan kepadamu.
-                        @else
-                            Data konsultasi belum tersedia.
-                        @endif
+                            <span class="input-group-text">
 
-                    </p>
+                                <i class="bi bi-search"></i>
 
-                    @if($role === 'customer')
+                            </span>
 
-                        <a href="{{ route('konsultasi.create') }}"
-                           class="btn btn-primary">
+                            <input type="search"
+                                   name="cari"
+                                   id="cari"
+                                   class="form-control @error('cari') is-invalid @enderror"
+                                   value="{{ $cari }}"
+                                   maxlength="100"
+                                   placeholder="{{ $placeholderCari }}">
 
-                            Ajukan Konsultasi
+                            @error('cari')
 
-                        </a>
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
 
-                    @endif
+                            @enderror
+
+                        </div>
+
+                    </div>
+
+                    {{-- Filter status --}}
+                    <div class="col-xl-3 col-md-6">
+
+                        <label for="status" class="form-label">
+                            Status Konsultasi
+                        </label>
+
+                        <select name="status"
+                                id="status"
+                                class="form-select @error('status') is-invalid @enderror">
+
+                            <option value="">
+                                Semua Status
+                            </option>
+
+                            @foreach($daftarStatus as $nilai => $label)
+
+                                <option value="{{ $nilai }}"
+                                    @selected($status === $nilai)>
+
+                                    {{ $label }}
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                        @error('status')
+
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+
+                        @enderror
+
+                    </div>
+
+                    {{-- Filter kategori --}}
+                    <div class="col-xl-3 col-md-6">
+
+                        <label for="kategori_id" class="form-label">
+                            Kategori Layanan
+                        </label>
+
+                        <select name="kategori_id"
+                                id="kategori_id"
+                                class="form-select @error('kategori_id') is-invalid @enderror">
+
+                            <option value="">
+                                Semua Kategori
+                            </option>
+
+                            @foreach($kategori as $itemKategori)
+
+                                <option value="{{ $itemKategori->id }}"
+                                    @selected($kategoriId == $itemKategori->id)>
+
+                                    {{ $itemKategori->nama_kategori }}
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                        @error('kategori_id')
+
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+
+                        @enderror
+
+                    </div>
+
+                    {{-- Filter tanggal --}}
+                    <div class="col-xl-4 col-md-6">
+
+                        <label for="tanggal" class="form-label">
+                            Tanggal Pengajuan
+                        </label>
+
+                        <input type="date"
+                               name="tanggal"
+                               id="tanggal"
+                               class="form-control @error('tanggal') is-invalid @enderror"
+                               value="{{ $tanggal }}">
+
+                        @error('tanggal')
+
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+
+                        @enderror
+
+                    </div>
+
+                    {{-- Tombol filter --}}
+                    <div class="col-xl-4 col-md-6 ms-xl-auto">
+
+                        <div class="d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary flex-fill">
+
+                                <i class="bi bi-funnel me-1"></i>
+                                Filter
+
+                            </button>
+
+                            <a href="{{ $urlIndex }}"
+                               class="btn btn-outline-secondary flex-fill">
+
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Reset
+
+                            </a>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
-            @else
+            </form>
 
-                <div class="table-responsive">
+            {{-- Tabel konsultasi --}}
+            <div class="table-responsive">
 
-                    <table class="table table-bordered table-hover align-middle">
+                <table class="table table-hover align-middle mb-0">
 
-                        <thead class="table-light">
+                    <thead>
+
+                        <tr>
+
+                            <th class="text-center">No.</th>
+
+                            @if($role !== 'customer')
+                                <th>Customer</th>
+                            @endif
+
+                            @if($role !== 'nailist')
+                                <th>Nailist</th>
+                            @endif
+
+                            <th>Kategori</th>
+                            <th>Budget</th>
+                            <th>Rekomendasi Layanan</th>
+                            <th>Status</th>
+                            <th>Tanggal Pengajuan</th>
+                            <th class="text-center">Aksi</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @forelse($data as $item)
 
                             <tr>
-                                <th>No.</th>
 
+                                {{-- Nomor urut --}}
+                                <td class="text-center">
+
+                                    {{ $data->firstItem() + $loop->index }}
+
+                                </td>
+
+                                {{-- Nama customer --}}
                                 @if($role !== 'customer')
-                                    <th>Customer</th>
-                                @endif
 
-                                @if($role !== 'nailist')
-                                    <th>Nailist</th>
-                                @endif
+                                    <td class="fw-medium">
 
-                                <th>Kategori</th>
-                                <th>Budget</th>
-                                <th>Rekomendasi Layanan</th>
-                                <th>Status</th>
-                                <th>Tanggal Pengajuan</th>
-                                <th>Aksi</th>
-                            </tr>
+                                        {{ $item->user?->name ?? '-' }}
 
-                        </thead>
-
-                        <tbody>
-
-                            @foreach($data as $item)
-
-                                <tr>
-
-                                    {{-- Nomor urut --}}
-                                    <td>
-                                        {{ $data->firstItem() + $loop->index }}
                                     </td>
 
-                                    {{-- Nama Customer --}}
-                                    @if($role !== 'customer')
+                                @endif
 
-                                        <td>
-                                            {{ $item->user?->name ?? '-' }}
-                                        </td>
+                                {{-- Nama nailist --}}
+                                @if($role !== 'nailist')
 
-                                    @endif
+                                    <td>
 
-                                    {{-- Nama Nailist --}}
-                                    @if($role !== 'nailist')
-
-                                        <td>
+                                        <div class="fw-medium">
 
                                             {{ $item->nailist?->nama_nailist ?? '-' }}
 
-                                            @if($item->pemberiRespons)
+                                        </div>
 
-                                                <div class="small text-muted mt-1">
+                                        @if($item->pemberiRespons)
 
-                                                    Direspons oleh:
-                                                    {{ $item->pemberiRespons->name }}
+                                            <div class="small text-muted mt-1">
 
-                                                </div>
+                                                Direspons oleh:
+                                                {{ $item->pemberiRespons->name }}
 
-                                            @endif
+                                            </div>
 
-                                        </td>
+                                        @endif
 
-                                    @endif
+                                    </td>
 
-                                    {{-- Kategori layanan --}}
-                                    <td>
+                                @endif
+
+                                {{-- Kategori layanan --}}
+                                <td>
+
+                                    <span class="badge badge-soft-secondary">
+
                                         {{ $item->kategori?->nama_kategori ?? '-' }}
-                                    </td>
 
-                                    {{-- Budget Customer --}}
-                                    <td>
+                                    </span>
 
-                                        Rp{{ number_format($item->budget_min, 0, ',', '.') }}
+                                </td>
 
-                                        -
+                                {{-- Budget customer --}}
+                                <td>
 
-                                        Rp{{ number_format($item->budget_max, 0, ',', '.') }}
+                                    <div class="konsultasi-budget">
 
-                                    </td>
+                                        <span>
 
-                                    {{-- Rekomendasi Nailist --}}
-                                    <td>
+                                            Rp{{ number_format(
+                                                $item->budget_min,
+                                                0, ',', '.'
+                                            ) }}
 
-                                        @if($item->layanan)
+                                        </span>
+
+                                        <small class="text-muted">
+                                            sampai
+                                        </small>
+
+                                        <span>
+
+                                            Rp{{ number_format(
+                                                $item->budget_max,
+                                                0, ',', '.'
+                                            ) }}
+
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+                                {{-- Rekomendasi layanan --}}
+                                <td>
+
+                                    @if($item->layanan)
+
+                                        <div class="konsultasi-rekomendasi">
 
                                             <div class="fw-semibold">
+
                                                 {{ $item->layanan->nama_layanan }}
+
                                             </div>
 
                                             @if($item->estimasi_harga !== null)
@@ -233,78 +512,68 @@
                                                 <small class="text-muted">
 
                                                     Estimasi:
-                                                    Rp{{ number_format($item->estimasi_harga, 0, ',', '.') }}
+
+                                                    <span class="fw-medium text-primary">
+
+                                                        Rp{{ number_format(
+                                                            $item->estimasi_harga,
+                                                            0, ',', '.'
+                                                        ) }}
+
+                                                    </span>
 
                                                 </small>
 
                                             @endif
 
-                                        @else
+                                        </div>
 
-                                            <span class="text-muted">
-                                                Belum ada rekomendasi
-                                            </span>
+                                    @else
 
-                                        @endif
+                                        <span class="text-muted small">
 
-                                    </td>
+                                            Belum ada rekomendasi
 
-                                    {{-- Status konsultasi --}}
-                                    <td>
+                                        </span>
 
-                                        @switch($item->status)
+                                    @endif
 
-                                            @case('pending')
+                                </td>
 
-                                                <span class="badge bg-warning text-dark">
-                                                    Menunggu Respons
-                                                </span>
+                                {{-- Status konsultasi --}}
+                                <td>
 
-                                                @break
+                                    <span class="badge text-nowrap
+                                        {{ $warnaStatus[$item->status]
+                                            ?? 'badge-soft-secondary' }}">
 
-                                            @case('responded')
+                                        {{ $daftarStatus[$item->status]
+                                            ?? ucfirst($item->status) }}
 
-                                                <span class="badge bg-success">
-                                                    Sudah Direspons
-                                                </span>
+                                    </span>
 
-                                                @break
+                                </td>
 
-                                            @case('completed')
+                                {{-- Tanggal pengajuan --}}
+                                <td class="text-nowrap">
 
-                                                <span class="badge bg-secondary">
-                                                    Selesai
-                                                </span>
+                                    {{ $item->created_at?->format('d/m/Y H:i')
+                                        ?? '-' }}
 
-                                                @break
+                                </td>
 
-                                            @default
+                                {{-- Tombol aksi --}}
+                                <td>
 
-                                                <span class="badge bg-secondary">
-                                                    {{ ucfirst($item->status) }}
-                                                </span>
-
-                                        @endswitch
-
-                                    </td>
-
-                                    {{-- Tanggal pengajuan --}}
-                                    <td>
-
-                                        {{ $item->created_at?->format('d-m-Y H:i') ?? '-' }}
-
-                                    </td>
-
-                                    {{-- Tombol aksi --}}
-                                    <td>
+                                    <div class="action-group">
 
                                         @if($role === 'nailist' &&
                                             $item->status === 'pending')
 
                                             <a href="{{ route('konsultasi.show', $item->id) }}"
-                                               class="btn btn-primary btn-sm">
+                                               class="btn btn-primary btn-sm text-nowrap">
 
-                                                <i class="bi bi-chat-dots"></i>
+                                                <i class="bi bi-chat-dots me-1"></i>
                                                 Respons
 
                                             </a>
@@ -312,39 +581,117 @@
                                         @else
 
                                             <a href="{{ route('konsultasi.show', $item->id) }}"
-                                               class="btn btn-info btn-sm text-white">
+                                               class="btn btn-outline-primary btn-action"
+                                               title="Detail Konsultasi"
+                                               aria-label="Detail Konsultasi">
 
                                                 <i class="bi bi-eye"></i>
-                                                Detail
 
                                             </a>
 
                                         @endif
 
-                                    </td>
+                                    </div>
 
-                                </tr>
+                                </td>
 
-                            @endforeach
+                            </tr>
 
-                        </tbody>
+                        @empty
 
-                    </table>
+                            <tr>
+
+                                <td colspan="{{ $jumlahKolom }}">
+
+                                    <div class="empty-state">
+
+                                        <i class="bi bi-chat-dots empty-state-icon"></i>
+
+                                        <h5>
+
+                                            {{ $adaFilter
+                                                ? 'Konsultasi Tidak Ditemukan'
+                                                : 'Belum Ada Konsultasi' }}
+
+                                        </h5>
+
+                                        <p class="mb-3">
+
+                                            @if($adaFilter)
+
+                                                Tidak ada konsultasi
+                                                yang sesuai dengan filter.
+
+                                            @elseif($role === 'customer')
+
+                                                Kamu belum pernah
+                                                mengajukan konsultasi.
+
+                                            @elseif($role === 'nailist')
+
+                                                Belum ada konsultasi yang
+                                                ditugaskan kepadamu.
+
+                                            @else
+
+                                                Data konsultasi
+                                                belum tersedia.
+
+                                            @endif
+
+                                        </p>
+
+                                        @if($adaFilter)
+
+                                            <a href="{{ $urlIndex }}"
+                                               class="btn btn-outline-primary btn-sm">
+
+                                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                                Tampilkan Semua Konsultasi
+
+                                            </a>
+
+                                        @elseif($role === 'customer')
+
+                                            <a href="{{ route('konsultasi.create') }}"
+                                               class="btn btn-primary btn-sm">
+
+                                                <i class="bi bi-plus-lg me-1"></i>
+                                                Ajukan Konsultasi
+
+                                            </a>
+
+                                        @endif
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {{-- Pagination --}}
+            @if($data->hasPages())
+
+                <div class="mt-4">
+
+                    {{ $data->links('pagination::bootstrap-5') }}
 
                 </div>
 
             @endif
-
-            {{-- Pagination Bootstrap 5 --}}
-            <div class="mt-3">
-
-                {{ $data->links('pagination::bootstrap-5') }}
-
-            </div>
 
         </div>
 
     </div>
 
 </div>
+
 @endsection

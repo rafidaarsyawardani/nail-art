@@ -1,0 +1,676 @@
+/* Layanan Page */
+
+.layanan-page {
+    width: 100%;
+}
+
+/* Public Header */
+
+.layanan-public-header {
+    text-align: center;
+    padding: 16px 0;
+    margin-bottom: 24px;
+}
+
+.layanan-section-label {
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.layanan-public-header .page-title {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+/* Search and Filter */
+
+.layanan-filter-card {
+    box-shadow: var(--shadow-sm);
+}
+
+.layanan-filter-card .card-body {
+    padding: 20px;
+}
+
+.layanan-search-btn {
+    min-height: 42px;
+}
+
+.layanan-category-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.layanan-category-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px 18px;
+    min-height: 36px;
+
+    background-color: var(--white);
+    color: var(--muted);
+
+    border: 1px solid var(--border);
+    border-radius: 30px;
+
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition: background-color var(--transition),
+                color var(--transition),
+                border-color var(--transition);
+}
+
+.layanan-category-link:hover {
+    background-color: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+}
+
+.layanan-category-link.active {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: var(--white);
+}
+
+/* Service Card */
+
+.layanan-card {
+    overflow: hidden;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+
+    transition: transform var(--transition),
+                box-shadow var(--transition);
+}
+
+.layanan-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Service Image */
+
+.layanan-image-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background-color: var(--surface);
+}
+
+.layanan-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.layanan-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    height: 100%;
+
+    background-color: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.layanan-image-placeholder i {
+    font-size: 32px;
+    color: #BAACA2;
+}
+
+.layanan-status {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.layanan-status .badge {
+    padding: 7px 11px;
+}
+
+/* Service Information */
+
+.layanan-card-body {
+    padding: 18px;
+}
+
+.layanan-category {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.layanan-name {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--dark);
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.layanan-price {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+}
+
+.layanan-duration {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+/* Card Actions */
+
+.layanan-card-footer {
+    background-color: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 14px 18px;
+}
+
+.layanan-card-footer .btn-sm {
+    min-height: 36px;
+}
+
+.layanan-admin-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.layanan-admin-actions form {
+    margin: 0;
+}
+
+.layanan-admin-actions .btn-action {
+    width: 36px;
+    height: 36px;
+}
+
+/* Service Form */
+
+.layanan-form-card {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.layanan-form-card .card-header {
+    padding: 18px 28px;
+    background-color: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+.layanan-form-card .card-header h5 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.layanan-form-card .card-body {
+    padding: 28px;
+}
+
+.layanan-form-card .form-label {
+    margin-bottom: 8px;
+}
+
+.layanan-form-card textarea {
+    min-height: 120px;
+}
+
+/* Image Upload */
+
+.layanan-upload-panel {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+
+    padding: 20px;
+    background-color: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+}
+
+.layanan-preview {
+    flex-shrink: 0;
+    width: 160px;
+    height: 160px;
+    overflow: hidden;
+
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.layanan-preview-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.layanan-preview-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 100%;
+    height: 100%;
+
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.layanan-preview-placeholder i {
+    font-size: 36px;
+    color: #BAACA2;
+}
+
+.layanan-upload-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Form Actions */
+
+.layanan-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.layanan-form-actions .btn {
+    min-width: 120px;
+    padding: 10px 20px;
+}
+
+/* Service Detail */
+
+.layanan-detail-card {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto 24px;
+    overflow: hidden;
+
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Detail Image */
+
+.layanan-detail-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    overflow: hidden;
+    background-color: var(--surface);
+}
+
+.layanan-detail-image {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+}
+
+.layanan-detail-placeholder {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.layanan-detail-placeholder i {
+    font-size: 48px;
+    color: #BAACA2;
+}
+
+/* Detail Information */
+
+.layanan-detail-content {
+    padding: 32px;
+}
+
+.layanan-detail-category {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.layanan-detail-title {
+    font-family: var(--font-heading);
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--dark);
+    margin-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+
+.layanan-detail-price {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 24px;
+}
+
+/* Service Specifications */
+
+.layanan-detail-specifications {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.layanan-detail-spec {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.layanan-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+
+    border-radius: var(--radius-md);
+    font-size: 19px;
+}
+
+.layanan-detail-spec small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.layanan-detail-spec p {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dark);
+    margin-bottom: 0;
+}
+
+/* Detail Description */
+
+.layanan-detail-description {
+    padding: 24px 0;
+}
+
+.layanan-detail-description h5 {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 10px;
+}
+
+.layanan-detail-description p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+    margin-bottom: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* Detail Actions */
+
+.layanan-detail-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.layanan-detail-actions .btn {
+    padding: 11px 22px;
+}
+
+/* Responsive Tablet */
+
+@media (max-width: 991.98px) {
+
+    .layanan-public-header .page-title {
+        font-size: 32px;
+    }
+
+    .layanan-card-body {
+        padding: 16px;
+    }
+
+    .layanan-form-card .card-header {
+        padding: 18px 24px;
+    }
+
+    .layanan-form-card .card-body {
+        padding: 24px;
+    }
+
+    .layanan-detail-image-wrapper {
+        height: 380px;
+        min-height: 0;
+    }
+
+    .layanan-detail-content {
+        padding: 28px;
+    }
+
+    .layanan-detail-title {
+        font-size: 30px;
+    }
+
+}
+
+/* Responsive Mobile */
+
+@media (max-width: 767.98px) {
+
+    .layanan-public-header {
+        padding: 8px 0;
+        margin-bottom: 20px;
+    }
+
+    .layanan-public-header .page-title {
+        font-size: 28px;
+    }
+
+    .layanan-filter-card .card-body {
+        padding: 16px;
+    }
+
+    .layanan-category-filter {
+        gap: 6px;
+        margin-bottom: 20px;
+    }
+
+    .layanan-category-link {
+        padding: 7px 14px;
+        font-size: 11px;
+    }
+
+    .layanan-form-card .card-header {
+        padding: 16px 20px;
+    }
+
+    .layanan-form-card .card-body {
+        padding: 20px;
+    }
+
+    .layanan-upload-panel {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .layanan-preview {
+        margin: 0 auto;
+    }
+
+    .layanan-upload-content {
+        width: 100%;
+    }
+
+    .layanan-form-actions .btn {
+        flex: 1;
+    }
+
+    .layanan-detail-image-wrapper {
+        height: 320px;
+    }
+
+    .layanan-detail-content {
+        padding: 24px;
+    }
+
+    .layanan-detail-title {
+        font-size: 28px;
+    }
+
+    .layanan-detail-price {
+        font-size: 24px;
+    }
+
+    .layanan-detail-specifications {
+        gap: 18px;
+    }
+
+}
+
+/* Responsive Small Mobile */
+
+@media (max-width: 575.98px) {
+
+    .layanan-card-body {
+        padding: 16px;
+    }
+
+    .layanan-card-footer {
+        padding: 14px 16px;
+    }
+
+    .layanan-name {
+        font-size: 15px;
+    }
+
+    .layanan-price {
+        font-size: 16px;
+    }
+
+    .layanan-form-card .card-header {
+        padding: 14px 16px;
+    }
+
+    .layanan-form-card .card-body {
+        padding: 16px;
+    }
+
+    .layanan-preview {
+        width: 140px;
+        height: 140px;
+    }
+
+    .layanan-form-actions {
+        margin-top: 24px;
+        padding-top: 18px;
+    }
+
+    .layanan-form-actions .btn {
+        min-width: 0;
+    }
+
+    .layanan-detail-image-wrapper {
+        height: 280px;
+    }
+
+    .layanan-detail-content {
+        padding: 20px;
+    }
+
+    .layanan-detail-title {
+        font-size: 26px;
+    }
+
+    .layanan-detail-price {
+        font-size: 22px;
+    }
+
+    .layanan-detail-actions .btn {
+        width: 100%;
+    }
+
+}

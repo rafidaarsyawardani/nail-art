@@ -4,104 +4,284 @@
 
 @section('content')
 
+@php
+    $daftarStatus = [
+        'tersedia' => 'Tersedia',
+        'tidak_tersedia' => 'Tidak Tersedia',
+        'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
+        'dipesan' => 'Dipesan',
+        'lewat' => 'Lewat',
+    ];
+
+    $adaFilter = request()->anyFilled([
+        'nailist_id',
+        'tanggal',
+        'status',
+    ]);
+
+    $sekarang = now();
+@endphp
+
 <div class="container-fluid">
 
     {{-- Judul halaman --}}
-    <div class="mb-4">
-        <h2>Jadwal Nailist</h2>
-        <p class="text-muted">
-            Kelola jadwal dan ketersediaan nailist.
-        </p>
+    <div class="page-header">
+
+        <div>
+
+            <h1 class="page-title">
+                Jadwal Nailist
+            </h1>
+
+            <p class="page-description">
+                Kelola jadwal dan ketersediaan nailist Dear Nails Studio.
+            </p>
+
+        </div>
+
+        <a href="{{ route('jadwal-nailist.create') }}"
+           class="btn btn-primary">
+
+            <i class="bi bi-plus-lg me-2"></i>
+            Tambah Jadwal
+
+        </a>
+
     </div>
 
-    {{-- Notifikasi --}}
+    {{-- Notifikasi berhasil --}}
     @if(session('success'))
-        <div class="alert alert-success">
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <i class="bi bi-check-circle me-2"></i>
+
             {{ session('success') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
         </div>
+
     @endif
 
+    {{-- Notifikasi gagal --}}
     @if(session('error'))
-        <div class="alert alert-danger">
+
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+
             {{ session('error') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
         </div>
+
     @endif
 
+    {{-- Validasi --}}
     @if($errors->any())
+
         <div class="alert alert-danger">
-            @foreach($errors->all() as $error)
-                <div>{{ $error }}</div>
-            @endforeach
+
+            <ul class="mb-0">
+
+                @foreach($errors->all() as $error)
+
+                    <li>{{ $error }}</li>
+
+                @endforeach
+
+            </ul>
+
         </div>
+
     @endif
 
+    {{-- Daftar jadwal --}}
     <div class="card">
 
-        <div class="card-body p-4">
+        <div class="card-body">
 
-            {{-- Tombol tambah dan filter --}}
-            <div class="d-flex flex-wrap
-                        justify-content-between
+            {{-- Informasi tabel --}}
+            <div class="d-flex flex-wrap justify-content-between
                         align-items-center gap-3 mb-4">
 
-                <a href="{{ route('jadwal-nailist.create') }}"
-                   class="btn btn-primary">
+                <div>
 
-                    <i class="bi bi-plus-lg me-1"></i>
-                    Tambah Jadwal
+                    <h5 class="fw-semibold mb-1">
+                        Daftar Jadwal
+                    </h5>
 
-                </a>
+                    <p class="text-muted small mb-0">
+                        Pantau jadwal pengerjaan dan ketersediaan nailist.
+                    </p>
 
-                <form action="{{ route('jadwal-nailist.index') }}"
-                      method="GET"
-                      class="d-flex flex-wrap gap-2">
+                </div>
 
-                    {{-- Mempertahankan urutan tanggal --}}
-                    <input type="hidden"
-                           name="sort"
-                           value="{{ $sort }}">
+                <span class="badge badge-soft-primary">
 
-                    <select name="nailist_id"
-                            class="form-select w-auto">
+                    {{ $data->total() }} jadwal
 
-                        <option value="">
-                            Semua Nailist
-                        </option>
-
-                        @foreach($nailist as $n)
-                            <option value="{{ $n->id }}"
-                                @selected(request('nailist_id') == $n->id)>
-
-                                {{ $n->nama_nailist }}
-
-                            </option>
-                        @endforeach
-
-                    </select>
-
-                    <button type="submit"
-                            class="btn btn-dark">
-                        Filter
-                    </button>
-
-                    <a href="{{ route('jadwal-nailist.index') }}"
-                       class="btn btn-secondary">
-                        Reset
-                    </a>
-
-                </form>
+                </span>
 
             </div>
+
+            {{-- Filter jadwal --}}
+            <form action="{{ route('jadwal-nailist.index') }}"
+                  method="GET"
+                  class="mb-4">
+
+                <input type="hidden"
+                       name="sort"
+                       value="{{ $sort }}">
+
+                <div class="row g-3">
+
+                    {{-- Filter nailist --}}
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="nailist_id" class="form-label">
+                            Nailist
+                        </label>
+
+                        <select id="nailist_id"
+                                name="nailist_id"
+                                class="form-select @error('nailist_id') is-invalid @enderror">
+
+                            <option value="">
+                                Semua Nailist
+                            </option>
+
+                            @foreach($nailist as $n)
+
+                                <option value="{{ $n->id }}"
+                                    @selected($nailistId == $n->id)>
+
+                                    {{ $n->nama_nailist }}
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                        @error('nailist_id')
+
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+
+                        @enderror
+
+                    </div>
+
+                    {{-- Filter tanggal --}}
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="tanggal" class="form-label">
+                            Tanggal Jadwal
+                        </label>
+
+                        <input type="date"
+                               id="tanggal"
+                               name="tanggal"
+                               value="{{ $tanggal }}"
+                               class="form-control @error('tanggal') is-invalid @enderror">
+
+                        @error('tanggal')
+
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+
+                        @enderror
+
+                    </div>
+
+                    {{-- Filter status --}}
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="status" class="form-label">
+                            Status Jadwal
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="form-select @error('status') is-invalid @enderror">
+
+                            <option value="">
+                                Semua Status
+                            </option>
+
+                            @foreach($daftarStatus as $nilai => $label)
+
+                                <option value="{{ $nilai }}"
+                                    @selected($status === $nilai)>
+
+                                    {{ $label }}
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                        @error('status')
+
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+
+                        @enderror
+
+                    </div>
+
+                    {{-- Tombol filter --}}
+                    <div class="col-lg-3 col-md-6 d-flex
+                                align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary flex-grow-1">
+
+                            <i class="bi bi-funnel me-1"></i>
+                            Filter
+
+                        </button>
+
+                        <a href="{{ route('jadwal-nailist.index') }}"
+                           class="btn btn-outline-secondary flex-grow-1">
+
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
 
             {{-- Tabel jadwal --}}
             <div class="table-responsive">
 
-                <table class="table table-bordered align-middle text-center">
+                <table class="table table-hover align-middle">
 
-                    <thead class="table-light">
+                    <thead>
 
                         <tr>
-                            <th>No.</th>
+
+                            <th class="text-center">No.</th>
+
                             <th>Nailist</th>
 
                             {{-- Pengurutan tanggal --}}
@@ -110,8 +290,10 @@
                                 : 'descending' }}">
 
                                 <a href="{{ route('jadwal-nailist.index', [
-                                    'nailist_id' => request('nailist_id'),
-                                    'sort' => $sort === 'asc' ? 'desc' : 'asc'
+                                    'nailist_id' => $nailistId,
+                                    'tanggal' => $tanggal,
+                                    'status' => $status,
+                                    'sort' => $sort === 'asc' ? 'desc' : 'asc',
                                 ]) }}"
                                    class="text-dark text-decoration-none
                                           d-inline-flex align-items-center gap-2"
@@ -121,17 +303,19 @@
 
                                     <i class="bi {{ $sort === 'asc'
                                         ? 'bi-arrow-up'
-                                        : 'bi-arrow-down' }}"></i>
+                                        : 'bi-arrow-down' }}">
+                                    </i>
 
                                 </a>
 
                             </th>
 
-                            <th>Jam Mulai</th>
-                            <th>Jam Selesai</th>
-                            <th>Durasi</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
+                            <th class="text-center">Jam Mulai</th>
+                            <th class="text-center">Jam Selesai</th>
+                            <th class="text-center">Durasi</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Aksi</th>
+
                         </tr>
 
                     </thead>
@@ -142,70 +326,95 @@
 
                             <tr>
 
-                                <td>
+                                {{-- Nomor --}}
+                                <td class="text-center">
+
                                     {{ $data->firstItem() + $loop->index }}
+
                                 </td>
 
-                                <td>
+                                {{-- Nama nailist --}}
+                                <td class="fw-medium">
+
                                     {{ $item->nailist->nama_nailist }}
+
                                 </td>
 
-                                <td>
+                                {{-- Tanggal jadwal --}}
+                                <td class="text-nowrap">
+
+                                    <i class="bi bi-calendar3 text-muted me-1"></i>
+
                                     {{ $item->mulai->format('d/m/Y') }}
 
                                     @if(!$item->mulai->isSameDay($item->selesai))
+
                                         -
                                         {{ $item->selesai->format('d/m/Y') }}
+
                                     @endif
+
                                 </td>
 
-                                <td>
+                                {{-- Jam mulai --}}
+                                <td class="text-center text-nowrap">
+
                                     {{ $item->mulai->format('H:i') }}
+
                                 </td>
 
-                                <td>
+                                {{-- Jam selesai --}}
+                                <td class="text-center text-nowrap">
+
                                     {{ $item->selesai->format('H:i') }}
+
                                 </td>
 
-                                <td>
-                                    {{ (int) $item->mulai->diffInMinutes($item->selesai) }}
-                                    menit
+                                {{-- Durasi jadwal --}}
+                                <td class="text-center text-nowrap">
+
+                                    <i class="bi bi-clock text-muted me-1"></i>
+
+                                    {{ (int) $item->mulai->diffInMinutes(
+                                        $item->selesai
+                                    ) }} menit
+
                                 </td>
 
                                 {{-- Status jadwal --}}
-                                <td>
+                                <td class="text-center">
 
                                     @if($item->status === 'dipesan')
 
-                                        <span class="badge bg-primary">
+                                        <span class="badge dashboard-badge-confirmed">
                                             Dipesan
                                         </span>
 
                                     @elseif($item->reservasi_aktif_count > 0)
 
-                                        <span class="badge bg-warning text-dark">
+                                        <span class="badge badge-soft-warning">
                                             Menunggu Konfirmasi
                                         </span>
 
-                                    @elseif($item->selesai->lte(now()))
+                                    @elseif($item->selesai->lte($sekarang))
 
-                                        <span class="badge bg-secondary">
+                                        <span class="badge badge-soft-secondary">
                                             Lewat
                                         </span>
 
                                     @elseif(
                                         $item->status === 'tidak_tersedia' ||
                                         !$item->nailist->status_aktif ||
-                                        $item->mulai->lte(now())
+                                        $item->mulai->lte($sekarang)
                                     )
 
-                                        <span class="badge bg-secondary">
+                                        <span class="badge badge-soft-secondary">
                                             Tidak Tersedia
                                         </span>
 
                                     @else
 
-                                        <span class="badge bg-success">
+                                        <span class="badge badge-soft-success">
                                             Tersedia
                                         </span>
 
@@ -216,46 +425,53 @@
                                 {{-- Tombol aksi --}}
                                 <td>
 
-                                    <div class="d-flex gap-1">
+                                    <div class="action-group">
 
                                         @if(
                                             $item->reservasi_aktif_count > 0 ||
                                             $item->status === 'dipesan'
                                         )
 
-                                            <span class="text-muted small">
-                                                <i class="bi bi-lock"></i>
+                                            <span class="text-muted small text-nowrap">
+
+                                                <i class="bi bi-lock me-1"></i>
                                                 Terkunci
+
                                             </span>
 
                                         @else
 
-                                            @if($item->mulai->gt(now()))
+                                            {{-- Edit jadwal --}}
+                                            @if($item->mulai->gt($sekarang))
 
                                                 <a href="{{ route('jadwal-nailist.edit', $item->id) }}"
-                                                   class="btn btn-warning btn-sm">
+                                                   class="btn btn-outline-warning btn-action"
+                                                   title="Edit Jadwal"
+                                                   aria-label="Edit Jadwal">
 
                                                     <i class="bi bi-pencil-square"></i>
-                                                    Edit
 
                                                 </a>
 
                                             @endif
 
+                                            {{-- Hapus jadwal --}}
                                             @if($item->reservasi_count === 0)
 
                                                 <form action="{{ route('jadwal-nailist.destroy', $item->id) }}"
                                                       method="POST"
+                                                      class="m-0"
                                                       onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
 
                                                     @csrf
                                                     @method('DELETE')
 
                                                     <button type="submit"
-                                                            class="btn btn-danger btn-sm">
+                                                            class="btn btn-outline-danger btn-action"
+                                                            title="Hapus Jadwal"
+                                                            aria-label="Hapus Jadwal">
 
                                                         <i class="bi bi-trash"></i>
-                                                        Hapus
 
                                                     </button>
 
@@ -263,13 +479,17 @@
 
                                             @endif
 
+                                            {{-- Riwayat jadwal --}}
                                             @if(
-                                                $item->mulai->lte(now()) &&
+                                                $item->mulai->lte($sekarang) &&
                                                 $item->reservasi_count > 0
                                             )
 
-                                                <span class="text-muted small">
+                                                <span class="text-muted small text-nowrap">
+
+                                                    <i class="bi bi-clock-history me-1"></i>
                                                     Riwayat Jadwal
+
                                                 </span>
 
                                             @endif
@@ -285,12 +505,63 @@
                         @empty
 
                             <tr>
-                                <td colspan="8"
-                                    class="text-center text-muted py-4">
 
-                                    Belum ada data jadwal nailist.
+                                <td colspan="8">
+
+                                    <div class="empty-state">
+
+                                        <i class="bi bi-calendar-x empty-state-icon"></i>
+
+                                        <h5>
+
+                                            {{ $adaFilter
+                                                ? 'Jadwal Tidak Ditemukan'
+                                                : 'Belum Ada Jadwal' }}
+
+                                        </h5>
+
+                                        <p class="mb-3">
+
+                                            @if($adaFilter)
+
+                                                Tidak ada jadwal yang
+                                                sesuai dengan filter.
+
+                                            @else
+
+                                                Belum ada jadwal nailist
+                                                yang terdaftar.
+
+                                            @endif
+
+                                        </p>
+
+                                        @if($adaFilter)
+
+                                            <a href="{{ route('jadwal-nailist.index') }}"
+                                               class="btn btn-outline-primary btn-sm">
+
+                                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                                Tampilkan Semua Jadwal
+
+                                            </a>
+
+                                        @else
+
+                                            <a href="{{ route('jadwal-nailist.create') }}"
+                                               class="btn btn-primary btn-sm">
+
+                                                <i class="bi bi-plus-lg me-1"></i>
+                                                Tambah Jadwal
+
+                                            </a>
+
+                                        @endif
+
+                                    </div>
 
                                 </td>
+
                             </tr>
 
                         @endforelse
@@ -302,7 +573,15 @@
             </div>
 
             {{-- Pagination --}}
-            {{ $data->links('pagination::bootstrap-5') }}
+            @if($data->hasPages())
+
+                <div class="mt-4">
+
+                    {{ $data->links('pagination::bootstrap-5') }}
+
+                </div>
+
+            @endif
 
         </div>
 

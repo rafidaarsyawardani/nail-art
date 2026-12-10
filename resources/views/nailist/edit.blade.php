@@ -1,13 +1,37 @@
-
 @extends('layouts.app')
 
-@section('content')
-<div class="container">
+@section('title', 'Edit Nailist')
 
-    <div class="card shadow-sm">
+@section('content')
+
+<div class="container-fluid">
+
+    {{-- Judul halaman --}}
+    <div class="page-header">
+
+        <div>
+
+            <h1 class="page-title">
+                Edit Nailist
+            </h1>
+
+            <p class="page-description">
+                Perbarui informasi nailist beserta akun login Dear Nails Studio.
+            </p>
+
+        </div>
+
+    </div>
+
+    {{-- Form edit nailist --}}
+    <div class="card master-form-card">
 
         <div class="card-header">
-            Edit Data Nailist
+
+            <h5 class="mb-0">
+                Informasi Nailist
+            </h5>
+
         </div>
 
         <div class="card-body">
@@ -27,4 +51,5 @@
     </div>
 
 </div>
+
 @endsection

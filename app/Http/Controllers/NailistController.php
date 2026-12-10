@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Nailist;
@@ -13,6 +14,16 @@ use Illuminate\Validation\Rule;
 
 class NailistController extends Controller
 {
+    // Pilihan spesialisasi nailist
+    private const SPESIALISASI = [
+        'Custom Nail Art',
+        'Nail Art Polos dan Motif',
+        'Press On dan Nail Care',
+        'Manicure',
+        'Pedicure',
+        'All Rounder',
+    ];
+
     // Menampilkan daftar nailist
     public function index(Request $request)
     {
@@ -49,6 +60,7 @@ class NailistController extends Controller
 
         return view('nailist.create', [
             'nailist' => $nailist,
+            'daftarSpesialisasi' => self::SPESIALISASI,
         ]);
     }
 
@@ -79,6 +91,11 @@ class NailistController extends Controller
     {
         $nailist->load('user.userRole.role');
 
+        $nailist->loadCount([
+            'jadwal',
+            'reservasi',
+        ]);
+
         return view('nailist.show', [
             'nailist' => $nailist,
         ]);
@@ -91,6 +108,7 @@ class NailistController extends Controller
 
         return view('nailist.edit', [
             'nailist' => $nailist,
+            'daftarSpesialisasi' => self::SPESIALISASI,
         ]);
     }
 
@@ -243,9 +261,18 @@ class NailistController extends Controller
         }
 
         return $request->validate([
+
             'nama_nailist' => 'required|string|min:3|max:100',
-            'spesialisasi' => 'nullable|string|max:100',
+
+            'spesialisasi' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::in(self::SPESIALISASI),
+            ],
+
             'deskripsi' => 'nullable|string|max:1000',
+
             'status_aktif' => 'required|boolean',
 
             'email' => [
@@ -264,11 +291,16 @@ class NailistController extends Controller
             ],
 
         ], [
+
             'nama_nailist.required' => 'Nama nailist wajib diisi.',
             'nama_nailist.min' => 'Nama nailist minimal 3 karakter.',
             'nama_nailist.max' => 'Nama nailist maksimal 100 karakter.',
+
             'spesialisasi.max' => 'Spesialisasi maksimal 100 karakter.',
+            'spesialisasi.in' => 'Pilihan spesialisasi tidak valid.',
+
             'deskripsi.max' => 'Deskripsi maksimal 1000 karakter.',
+
             'status_aktif.required' => 'Status nailist wajib dipilih.',
             'status_aktif.boolean' => 'Status nailist tidak valid.',
 

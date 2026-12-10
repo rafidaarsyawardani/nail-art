@@ -3,120 +3,205 @@
 @section('title', 'Reservasi Nail Art')
 
 @section('content')
-<div class="container">
 
-    <div class="text-center mb-4">
+<div class="container py-4 reservasi-page">
 
-        <h2>Reservasi Nail Art</h2>
+    {{-- Judul halaman --}}
+    <div class="reservasi-header">
 
-        <p class="text-muted">
-            Pilih layanan dan jadwal sesuai keinginanmu.
+        <p class="reservasi-section-label">
+            BOOK YOUR APPOINTMENT
+        </p>
+
+        <h1 class="page-title">
+            Reservasi Nail Art
+        </h1>
+
+        <p class="page-description">
+            Pilih layanan, nailist, dan jadwal sesuai keinginanmu.
         </p>
 
     </div>
 
     {{-- Notifikasi --}}
     @if(session('success'))
-        <div class="alert alert-success">
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <i class="bi bi-check-circle me-2"></i>
+
             {{ session('success') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
         </div>
+
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger">
+
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+
             {{ session('error') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
         </div>
+
     @endif
 
     {{-- Validasi --}}
     @if($errors->any())
+
         <div class="alert alert-danger">
 
+            <div class="fw-semibold mb-2">
+
+                <i class="bi bi-exclamation-circle me-1"></i>
+                Reservasi belum dapat diproses.
+
+            </div>
+
             <ul class="mb-0">
+
                 @foreach($errors->all() as $error)
+
                     <li>{{ $error }}</li>
+
                 @endforeach
+
             </ul>
 
         </div>
+
     @endif
 
-    {{-- Informasi reservasi dari konsultasi --}}
+    {{-- Informasi konsultasi --}}
     @if($konsultasi)
 
-        <div class="card shadow-sm mb-4">
+        <div class="card reservasi-konsultasi-card mb-4">
 
-            <div class="card-header fw-bold">
-                <i class="bi bi-chat-dots"></i>
-                Reservasi dari Konsultasi #{{ $konsultasi->id }}
+            <div class="card-header">
+
+                <h5 class="mb-0">
+
+                    <i class="bi bi-chat-dots me-2"></i>
+
+                    Reservasi dari Konsultasi #{{ $konsultasi->id }}
+
+                </h5>
+
             </div>
 
             <div class="card-body">
 
-                <div class="row">
+                <div class="row g-3">
 
                     <div class="col-md-6">
 
-                        <p>
-                            <strong>Nailist:</strong>
-                            {{ $konsultasi->nailist?->nama_nailist ?? '-' }}
-                        </p>
+                        <div class="reservasi-info-label">
+                            Nailist
+                        </div>
 
-                        <p>
-                            <strong>Rekomendasi Layanan:</strong>
-                            {{ $konsultasi->layanan?->nama_layanan ?? '-' }}
-                        </p>
+                        <div class="reservasi-info-value">
+                            {{ $konsultasi->nailist?->nama_nailist ?? '-' }}
+                        </div>
 
                     </div>
 
                     <div class="col-md-6">
 
-                        <p>
-                            <strong>Estimasi Harga:</strong>
+                        <div class="reservasi-info-label">
+                            Rekomendasi Layanan
+                        </div>
+
+                        <div class="reservasi-info-value">
+                            {{ $konsultasi->layanan?->nama_layanan ?? '-' }}
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="reservasi-info-label">
+                            Estimasi Harga
+                        </div>
+
+                        <div class="reservasi-info-value">
 
                             @if($konsultasi->estimasi_harga !== null)
 
                                 Rp{{ number_format(
                                     $konsultasi->estimasi_harga,
-                                    0,
-                                    ',',
-                                    '.'
+                                    0, ',', '.'
                                 ) }}
 
                             @else
-                                -
-                            @endif
-                        </p>
 
-                        <p>
-                            <strong>Estimasi Durasi:</strong>
+                                -
+
+                            @endif
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="reservasi-info-label">
+                            Estimasi Durasi
+                        </div>
+
+                        <div class="reservasi-info-value">
 
                             @if($konsultasi->estimasi_durasi !== null)
+
                                 {{ $konsultasi->estimasi_durasi }} menit
+
                             @else
+
                                 -
+
                             @endif
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <div class="reservasi-info-label">
+                            Rekomendasi Desain
+                        </div>
+
+                        <p class="reservasi-rekomendasi mb-0">
+                            {{ $konsultasi->rekomendasi_desain ?? '-' }}
                         </p>
 
                     </div>
 
                 </div>
 
-                <p>
-                    <strong>Rekomendasi Desain:</strong>
-                </p>
+                <div class="alert alert-info mt-4 mb-0">
 
-                <p style="white-space: pre-wrap;">{{ $konsultasi->rekomendasi_desain ?? '-' }}</p>
-
-                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
 
                     Nailist otomatis dipilih berdasarkan konsultasi.
-
                     Paket rekomendasi juga otomatis dipilih jika masih
                     aktif dan termasuk paket utama.
 
-                    Harga dan durasi akhir dihitung berdasarkan
-                    layanan yang kamu pilih.
+                    Harga dan durasi akhir mengikuti layanan
+                    yang kamu pilih.
 
                 </div>
 
@@ -126,12 +211,13 @@
 
     @endif
 
+    {{-- Form reservasi --}}
     <form action="{{ route('reservasi.store') }}"
-          method="POST">
+          method="POST"
+          id="form-reservasi">
 
         @csrf
 
-        {{-- Menyimpan hubungan dengan konsultasi --}}
         @if($konsultasi)
 
             <input type="hidden"
@@ -140,11 +226,29 @@
 
         @endif
 
-        {{-- 1. Paket utama --}}
-        <div class="card mb-4 shadow-sm">
+        {{-- Paket utama --}}
+        <div class="card reservasi-step-card mb-4">
 
-            <div class="card-header fw-bold">
-                1. Pilih Paket Utama
+            <div class="card-header">
+
+                <div class="reservasi-step-heading">
+
+                    <span class="reservasi-step-number">
+                        1
+                    </span>
+
+                    <div>
+
+                        <h5>Pilih Paket Utama</h5>
+
+                        <p>
+                            Pilih satu layanan nail art yang kamu inginkan.
+                        </p>
+
+                    </div>
+
+                </div>
+
             </div>
 
             <div class="card-body">
@@ -153,41 +257,61 @@
 
                     @forelse($paket as $p)
 
-                        <div class="col-md-4">
+                        <div class="col-6 col-md-4">
 
-                            <label class="card h-100"
-                                   style="cursor: pointer;">
+                            <label class="reservasi-service-card h-100">
 
-                                @if($p->gambar)
+                                <div class="reservasi-service-image">
 
-                                    <img src="{{ asset('storage/' . $p->gambar) }}"
-                                         class="card-img-top"
-                                         alt="{{ $p->nama_layanan }}"
-                                         style="height: 180px; object-fit: cover;">
+                                    @if($p->gambar)
 
-                                @endif
+                                        <img src="{{ asset('storage/' . $p->gambar) }}"
+                                             alt="{{ $p->nama_layanan }}"
+                                             loading="lazy">
 
-                                <div class="card-body">
+                                    @else
 
-                                    <input type="radio"
-                                           name="layanan_id"
-                                           value="{{ $p->id }}"
-                                           class="form-check-input pilihan-layanan"
-                                           data-harga="{{ $p->harga }}"
-                                           data-durasi="{{ $p->durasi }}"
-                                           @checked(old('layanan_id', $pilihan) == $p->id)
-                                           required>
+                                        <div class="reservasi-image-placeholder">
 
-                                    <strong>
+                                            <i class="bi bi-image"></i>
+
+                                            <span>Belum ada gambar</span>
+
+                                        </div>
+
+                                    @endif
+
+                                    <div class="reservasi-service-check">
+
+                                        <input type="radio"
+                                               name="layanan_id"
+                                               value="{{ $p->id }}"
+                                               class="form-check-input pilihan-layanan"
+                                               data-harga="{{ $p->harga }}"
+                                               data-durasi="{{ $p->durasi }}"
+                                               @checked(old('layanan_id', $pilihan) == $p->id)
+                                               required>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="reservasi-service-body">
+
+                                    <p class="reservasi-service-category">
+                                        {{ $p->kategori->nama_kategori }}
+                                    </p>
+
+                                    <h6 class="reservasi-service-name">
                                         {{ $p->nama_layanan }}
-                                    </strong>
+                                    </h6>
 
                                     @if($konsultasi &&
                                         $konsultasi->layanan_id == $p->id)
 
-                                        <div class="mt-2 mb-2">
+                                        <div class="mb-2">
 
-                                            <span class="badge bg-success">
+                                            <span class="badge badge-soft-success">
                                                 Rekomendasi Nailist
                                             </span>
 
@@ -195,17 +319,21 @@
 
                                     @endif
 
-                                    <p class="text-muted mb-1">
-                                        {{ $p->kategori->nama_kategori }}
+                                    <p class="reservasi-service-price">
+
+                                        Rp{{ number_format(
+                                            $p->harga, 0, ',', '.'
+                                        ) }}
+
                                     </p>
 
-                                    <p class="text-primary fw-bold mb-1">
-                                        Rp{{ number_format($p->harga, 0, ',', '.') }}
-                                    </p>
+                                    <p class="reservasi-service-duration">
 
-                                    <small>
+                                        <i class="bi bi-clock me-1"></i>
+
                                         {{ $p->durasi }} menit
-                                    </small>
+
+                                    </p>
 
                                 </div>
 
@@ -217,8 +345,16 @@
 
                         <div class="col-12">
 
-                            <div class="alert alert-warning mb-0">
-                                Belum ada paket yang tersedia.
+                            <div class="empty-state">
+
+                                <i class="bi bi-inbox empty-state-icon"></i>
+
+                                <h5>Paket Belum Tersedia</h5>
+
+                                <p class="mb-0">
+                                    Belum ada paket utama yang dapat dipesan.
+                                </p>
+
                             </div>
 
                         </div>
@@ -231,11 +367,37 @@
 
         </div>
 
-        {{-- 2. Layanan tambahan --}}
-        <div class="card mb-4 shadow-sm">
+        {{-- Layanan tambahan --}}
+        <div class="card reservasi-step-card mb-4">
 
-            <div class="card-header fw-bold">
-                2. Pilih Layanan Tambahan (Opsional)
+            <div class="card-header">
+
+                <div class="reservasi-step-heading">
+
+                    <span class="reservasi-step-number">
+                        2
+                    </span>
+
+                    <div>
+
+                        <h5>
+
+                            Layanan Tambahan
+
+                            <span class="reservasi-optional">
+                                Opsional
+                            </span>
+
+                        </h5>
+
+                        <p>
+                            Lengkapi perawatan kukumu dengan layanan tambahan.
+                        </p>
+
+                    </div>
+
+                </div>
+
             </div>
 
             <div class="card-body">
@@ -244,40 +406,64 @@
 
                     @forelse($tambahan as $t)
 
-                        <div class="col-md-4">
+                        <div class="col-6 col-md-4">
 
-                            <label class="card h-100"
-                                   style="cursor: pointer;">
+                            <label class="reservasi-service-card h-100">
 
-                                @if($t->gambar)
+                                <div class="reservasi-service-image
+                                            reservasi-addon-image">
 
-                                    <img src="{{ asset('storage/' . $t->gambar) }}"
-                                         class="card-img-top"
-                                         alt="{{ $t->nama_layanan }}"
-                                         style="height: 150px; object-fit: cover;">
+                                    @if($t->gambar)
 
-                                @endif
+                                        <img src="{{ asset('storage/' . $t->gambar) }}"
+                                             alt="{{ $t->nama_layanan }}"
+                                             loading="lazy">
 
-                                <div class="card-body">
+                                    @else
 
-                                    <input type="checkbox"
-                                           name="tambahan[]"
-                                           value="{{ $t->id }}"
-                                           class="form-check-input pilihan-layanan"
-                                           data-harga="{{ $t->harga }}"
-                                           data-durasi="{{ $t->durasi }}"
-                                           @checked(in_array($t->id, (array) old('tambahan', [])))>
+                                        <div class="reservasi-image-placeholder">
 
-                                    <strong>
+                                            <i class="bi bi-image"></i>
+
+                                            <span>Belum ada gambar</span>
+
+                                        </div>
+
+                                    @endif
+
+                                    <div class="reservasi-service-check">
+
+                                        <input type="checkbox"
+                                               name="tambahan[]"
+                                               value="{{ $t->id }}"
+                                               class="form-check-input pilihan-layanan"
+                                               data-harga="{{ $t->harga }}"
+                                               data-durasi="{{ $t->durasi }}"
+                                               @checked(in_array(
+                                                   $t->id,
+                                                   (array) old('tambahan', [])
+                                               ))>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="reservasi-service-body">
+
+                                    <p class="reservasi-service-category">
+                                        {{ $t->kategori->nama_kategori }}
+                                    </p>
+
+                                    <h6 class="reservasi-service-name">
                                         {{ $t->nama_layanan }}
-                                    </strong>
+                                    </h6>
 
                                     @if($konsultasi &&
                                         $konsultasi->layanan_id == $t->id)
 
-                                        <div class="mt-2 mb-2">
+                                        <div class="mb-2">
 
-                                            <span class="badge bg-success">
+                                            <span class="badge badge-soft-success">
                                                 Rekomendasi Nailist
                                             </span>
 
@@ -285,13 +471,21 @@
 
                                     @endif
 
-                                    <p class="text-primary mb-1">
-                                        Rp{{ number_format($t->harga, 0, ',', '.') }}
+                                    <p class="reservasi-service-price">
+
+                                        Rp{{ number_format(
+                                            $t->harga, 0, ',', '.'
+                                        ) }}
+
                                     </p>
 
-                                    <small>
+                                    <p class="reservasi-service-duration">
+
+                                        <i class="bi bi-clock me-1"></i>
+
                                         {{ $t->durasi }} menit
-                                    </small>
+
+                                    </p>
 
                                 </div>
 
@@ -302,9 +496,11 @@
                     @empty
 
                         <div class="col-12">
+
                             <p class="text-muted mb-0">
                                 Belum ada layanan tambahan.
                             </p>
+
                         </div>
 
                     @endforelse
@@ -315,11 +511,29 @@
 
         </div>
 
-        {{-- 3. Nailist dan jadwal --}}
-        <div class="card mb-4 shadow-sm">
+        {{-- Nailist dan jadwal --}}
+        <div class="card reservasi-step-card mb-4">
 
-            <div class="card-header fw-bold">
-                3. Pilih Nailist dan Jadwal
+            <div class="card-header">
+
+                <div class="reservasi-step-heading">
+
+                    <span class="reservasi-step-number">
+                        3
+                    </span>
+
+                    <div>
+
+                        <h5>Pilih Nailist dan Jadwal</h5>
+
+                        <p>
+                            Tentukan nailist dan waktu pengerjaan yang tersedia.
+                        </p>
+
+                    </div>
+
+                </div>
+
             </div>
 
             <div class="card-body">
@@ -327,145 +541,159 @@
                 @if($nailist->isEmpty())
 
                     <div class="alert alert-warning">
-                        Belum ada Nailist aktif yang tersedia.
+
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+
+                        Belum ada nailist aktif yang tersedia.
+
                     </div>
 
                 @endif
 
-                {{-- Pilihan Nailist --}}
-                <div class="mb-3">
+                <div class="row g-3">
 
-                    <label for="nailist_id" class="form-label">
-                        Nailist
-                        <span class="text-danger">*</span>
-                    </label>
+                    {{-- Pilihan nailist --}}
+                    <div class="col-md-6">
 
-                    {{-- Nailist konsultasi tetap dikirim ke server --}}
-                    @if($konsultasi)
+                        <label for="nailist_id" class="form-label">
 
-                        <input type="hidden"
-                               name="nailist_id"
-                               value="{{ $pilihanNailist }}">
+                            Nailist
+                            <span class="text-danger">*</span>
 
-                    @endif
+                        </label>
 
-                    <select name="nailist_id"
-                            id="nailist_id"
-                            class="form-select @error('nailist_id') is-invalid @enderror"
-                            @disabled($konsultasi !== null)
-                            required>
+                        @if($konsultasi)
 
-                        <option value="">
-                            -- Pilih Nailist --
-                        </option>
+                            <input type="hidden"
+                                   name="nailist_id"
+                                   value="{{ $pilihanNailist }}">
 
-                        @foreach($nailist as $n)
+                        @endif
 
-                            <option value="{{ $n->id }}"
-                                @selected(
-                                    ($konsultasi
-                                        ? $pilihanNailist
-                                        : old('nailist_id')) == $n->id
-                                )>
+                        <select name="nailist_id"
+                                id="nailist_id"
+                                class="form-select @error('nailist_id') is-invalid @enderror"
+                                @disabled($konsultasi !== null)
+                                required>
 
-                                {{ $n->nama_nailist }}
-
-                                @if($n->spesialisasi)
-                                    - {{ $n->spesialisasi }}
-                                @endif
-
+                            <option value="">
+                                Pilih Nailist
                             </option>
 
-                        @endforeach
+                            @foreach($nailist as $n)
 
-                    </select>
+                                <option value="{{ $n->id }}"
+                                    @selected(
+                                        ($konsultasi
+                                            ? $pilihanNailist
+                                            : old('nailist_id')) == $n->id
+                                    )>
 
-                    @error('nailist_id')
+                                    {{ $n->nama_nailist }}
 
-                        <div class="invalid-feedback">
-                            {{ $message }}
-                        </div>
+                                    @if($n->spesialisasi)
 
-                    @enderror
+                                        - {{ $n->spesialisasi }}
 
-                    @if($konsultasi)
+                                    @endif
 
-                        <small class="text-muted">
+                                </option>
 
-                            <i class="bi bi-lock"></i>
+                            @endforeach
 
-                            Nailist telah ditentukan berdasarkan
-                            konsultasi sebelumnya.
+                        </select>
 
-                        </small>
+                        @error('nailist_id')
 
-                    @else
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
 
-                        <small class="text-muted">
-                            Pilih Nailist yang kamu inginkan.
-                        </small>
+                        @enderror
 
-                    @endif
+                        @if($konsultasi)
 
-                </div>
+                            <div class="form-text">
 
-                {{-- Pilihan jadwal --}}
-                <div class="mb-3">
+                                <i class="bi bi-lock me-1"></i>
 
-                    <label for="jadwal_id" class="form-label">
-                        Tanggal dan Jam Reservasi
-                        <span class="text-danger">*</span>
-                    </label>
+                                Nailist ditentukan berdasarkan
+                                konsultasi sebelumnya.
 
-                    <select name="jadwal_id"
-                            id="jadwal_id"
-                            class="form-select @error('jadwal_id') is-invalid @enderror"
-                            required>
+                            </div>
 
-                        <option value="">
-                            -- Pilih Jadwal --
-                        </option>
+                        @else
 
-                        @foreach($jadwal as $j)
+                            <div class="form-text">
+                                Pilih nailist yang kamu inginkan.
+                            </div>
 
-                            <option value="{{ $j->id }}"
-                                    data-nailist="{{ $j->nailist_id }}"
-                                    data-durasi="{{ $j->mulai->diffInMinutes($j->selesai) }}"
-                                    @selected(old('jadwal_id') == $j->id)>
+                        @endif
 
-                                {{ $j->mulai->format('d/m/Y') }}
+                    </div>
 
-                                |
+                    {{-- Pilihan jadwal --}}
+                    <div class="col-md-6">
 
-                                {{ $j->mulai->format('H:i') }}
+                        <label for="jadwal_id" class="form-label">
 
-                                -
+                            Tanggal dan Jam Reservasi
+                            <span class="text-danger">*</span>
 
-                                {{ $j->selesai->format('H:i') }}
+                        </label>
 
-                                WIB
+                        <select name="jadwal_id"
+                                id="jadwal_id"
+                                class="form-select @error('jadwal_id') is-invalid @enderror"
+                                required>
 
+                            <option value="">
+                                Pilih Jadwal
                             </option>
 
-                        @endforeach
+                            @foreach($jadwal as $j)
 
-                    </select>
+                                <option value="{{ $j->id }}"
+                                        data-nailist="{{ $j->nailist_id }}"
+                                        data-durasi="{{ $j->mulai->diffInMinutes($j->selesai) }}"
+                                        @selected(old('jadwal_id') == $j->id)>
 
-                    @error('jadwal_id')
+                                    {{ $j->mulai->format('d/m/Y') }}
 
-                        <div class="invalid-feedback">
-                            {{ $message }}
+                                    |
+
+                                    {{ $j->mulai->format('H:i') }}
+
+                                    -
+
+                                    {{ $j->selesai->format('H:i') }}
+
+                                    WIB
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                        @error('jadwal_id')
+
+                            <div class="invalid-feedback">
+                                {{ $message }}
+                            </div>
+
+                        @enderror
+
+                        <div class="form-text">
+                            Jadwal menyesuaikan nailist yang dipilih.
                         </div>
 
-                    @enderror
+                        <p id="info_jadwal"
+                           class="text-danger small mt-2 mb-0"
+                           aria-live="polite">
+                        </p>
 
-                    <small class="text-muted">
-                        Jadwal menyesuaikan Nailist yang dipilih.
-                    </small>
-
-                    <p id="info_jadwal"
-                       class="text-danger small mt-2 mb-0">
-                    </p>
+                    </div>
 
                 </div>
 
@@ -473,99 +701,170 @@
 
         </div>
 
-        {{-- 4. Ringkasan reservasi --}}
-        <div class="card mb-4 shadow-sm">
+        {{-- Ringkasan reservasi --}}
+        <div class="card reservasi-summary-card">
 
-            <div class="card-header fw-bold">
-                4. Ringkasan Reservasi
+            <div class="card-header">
+
+                <div class="reservasi-step-heading">
+
+                    <span class="reservasi-step-number">
+                        4
+                    </span>
+
+                    <div>
+
+                        <h5>Ringkasan Reservasi</h5>
+
+                        <p>
+                            Periksa kembali pesananmu sebelum
+                            melanjutkan pembayaran.
+                        </p>
+
+                    </div>
+
+                </div>
+
             </div>
 
             <div class="card-body">
 
-                <div class="d-flex justify-content-between">
+                <div class="row g-4 align-items-stretch">
 
-                    <span>Total Durasi</span>
+                    {{-- Rincian pembayaran --}}
+                    <div class="col-md-7">
 
-                    <strong id="total_durasi">
-                        0 menit
-                    </strong>
+                        <div class="reservasi-summary-row">
+
+                            <span>
+
+                                <i class="bi bi-clock me-1"></i>
+
+                                Total Durasi
+
+                            </span>
+
+                            <strong id="total_durasi">
+                                0 menit
+                            </strong>
+
+                        </div>
+
+                        <div class="reservasi-summary-divider"></div>
+
+                        <div class="reservasi-summary-row">
+
+                            <span>DP (50%)</span>
+
+                            <strong id="total_dp"
+                                    class="reservasi-dp">
+
+                                Rp0
+
+                            </strong>
+
+                        </div>
+
+                        <div class="reservasi-summary-row mt-3">
+
+                            <span>Sisa Pembayaran</span>
+
+                            <strong id="sisa_pembayaran">
+                                Rp0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    {{-- Total harga --}}
+                    <div class="col-md-5">
+
+                        <div class="reservasi-total-box">
+
+                            <span>Total Harga</span>
+
+                            <h3 id="total_harga">
+                                Rp0
+                            </h3>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
-                <hr>
+                {{-- Informasi pembayaran --}}
+                <div class="reservasi-payment-info">
 
-                <div class="d-flex justify-content-between">
+                    <div class="reservasi-payment-icon">
 
-                    <span>Total Harga</span>
+                        <i class="bi bi-shield-check"></i>
 
-                    <h4 id="total_harga"
-                        class="text-primary">
-                        Rp0
-                    </h4>
+                    </div>
 
-                </div>
+                    <div>
 
-                <div class="d-flex justify-content-between">
+                        <h6>Informasi Pembayaran</h6>
 
-                    <span>DP (50%)</span>
+                        <p>
 
-                    <strong id="total_dp"
-                            class="text-success">
-                        Rp0
-                    </strong>
+                            Setelah membuat reservasi, kamu akan
+                            diarahkan ke halaman pembayaran DP
+                            sebesar 50%.
 
-                </div>
+                            Reservasi akan dikonfirmasi admin
+                            setelah pembayaran DP diverifikasi.
 
-                <div class="d-flex justify-content-between mt-2">
+                        </p>
 
-                    <span>Sisa Pembayaran</span>
-
-                    <strong id="sisa_pembayaran">
-                        Rp0
-                    </strong>
+                    </div>
 
                 </div>
 
-                <hr>
+                {{-- Tombol aksi --}}
+                <div class="reservasi-summary-actions">
 
-                <div class="alert alert-info">
+                    @if($konsultasi)
 
-                    Setelah membuat reservasi, kamu akan diarahkan
-                    ke halaman pembayaran DP sebesar 50%.
+                        <a href="{{ route('konsultasi.show', $konsultasi->id) }}"
+                           class="btn btn-outline-secondary">
 
-                    Reservasi akan dikonfirmasi Admin setelah
-                    pembayaran DP diverifikasi.
+                            <i class="bi bi-arrow-left me-2"></i>
+
+                            Kembali ke Konsultasi
+
+                        </a>
+
+                    @else
+
+                        <a href="{{ route('layanan.index') }}"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-left me-2"></i>
+
+                            Kembali ke Katalog
+
+                        </a>
+
+                    @endif
+
+                    <button type="submit"
+                            id="btn-reservasi"
+                            class="btn btn-primary"
+                            @disabled(
+                                $paket->isEmpty() ||
+                                $nailist->isEmpty() ||
+                                $jadwal->isEmpty()
+                            )>
+
+                        <i class="bi bi-calendar-check me-2"></i>
+
+                        Reservasi dan Bayar DP
+
+                    </button>
 
                 </div>
-
-                <button type="submit"
-                        class="btn btn-primary w-100"
-                        @disabled($paket->isEmpty() || $nailist->isEmpty())
-                        onclick="return confirm('Ajukan reservasi ini?')">
-
-                    Buat Reservasi dan Bayar DP
-
-                </button>
-
-                @if($konsultasi)
-
-                    <a href="{{ route('konsultasi.show', $konsultasi->id) }}"
-                       class="btn btn-outline-secondary w-100 mt-2">
-
-                        Kembali ke Konsultasi
-
-                    </a>
-
-                @else
-
-                    <a href="{{ route('layanan.index') }}"
-                       class="btn btn-outline-secondary w-100 mt-2">
-
-                        Kembali ke Katalog
-
-                    </a>
-
-                @endif
 
             </div>
 
@@ -575,138 +874,227 @@
 
 </div>
 
-{{-- JavaScript perhitungan reservasi --}}
+@push('scripts')
+
 <script>
-    const pilihanLayanan = document.querySelectorAll(
-        '.pilihan-layanan'
-    );
+    document.addEventListener('DOMContentLoaded', function () {
 
-    const nailist = document.getElementById('nailist_id');
+        const form = document.getElementById('form-reservasi');
 
-    const jadwal = document.getElementById('jadwal_id');
+        const pilihanLayanan = form.querySelectorAll(
+            '.pilihan-layanan'
+        );
 
-    const infoJadwal = document.getElementById('info_jadwal');
+        const nailist = document.getElementById('nailist_id');
 
-    // Format rupiah
-    function formatRupiah(nominal) {
-        return 'Rp' + nominal.toLocaleString('id-ID');
-    }
+        const jadwal = document.getElementById('jadwal_id');
 
-    // Menghitung harga, durasi, dan DP
-    function hitungTotal() {
+        const infoJadwal = document.getElementById('info_jadwal');
 
-        let harga = 0;
-        let durasi = 0;
+        const tombolReservasi = document.getElementById(
+            'btn-reservasi'
+        );
 
-        pilihanLayanan.forEach(function (item) {
+        // Format rupiah
+        function formatRupiah(nominal) {
 
-            if (item.checked) {
+            return 'Rp' + nominal.toLocaleString('id-ID');
 
-                harga += Number(item.dataset.harga);
+        }
 
-                durasi += Number(item.dataset.durasi);
+        // Menghitung harga, durasi, dan DP
+        function hitungTotal() {
+
+            let harga = 0;
+            let durasi = 0;
+
+            pilihanLayanan.forEach(function (item) {
+
+                const card = item.closest(
+                    '.reservasi-service-card'
+                );
+
+                card.classList.toggle(
+                    'selected',
+                    item.checked
+                );
+
+                if (item.checked) {
+
+                    harga += Number(item.dataset.harga);
+
+                    durasi += Number(item.dataset.durasi);
+
+                }
+
+            });
+
+            const dp = Math.ceil(harga * 0.5);
+
+            const sisa = harga - dp;
+
+            document.getElementById('total_harga').textContent =
+                formatRupiah(harga);
+
+            document.getElementById('total_durasi').textContent =
+                durasi + ' menit';
+
+            document.getElementById('total_dp').textContent =
+                formatRupiah(dp);
+
+            document.getElementById('sisa_pembayaran').textContent =
+                formatRupiah(sisa);
+
+            const slot = jadwal.options[jadwal.selectedIndex];
+
+            jadwal.setCustomValidity('');
+
+            let pesan = '';
+
+            if (nailist.value && jadwal.disabled) {
+
+                pesan = 'Belum ada jadwal tersedia untuk nailist ini.';
+
+            } else if (
+                jadwal.value &&
+                slot &&
+                durasi > Number(slot.dataset.durasi)
+            ) {
+
+                pesan = 'Durasi layanan melebihi waktu jadwal.';
+
+                jadwal.setCustomValidity(pesan);
+
             }
-
-        });
-
-        const dp = Math.ceil(harga * 0.5);
-
-        const sisa = harga - dp;
-
-        document.getElementById('total_harga').textContent =
-            formatRupiah(harga);
-
-        document.getElementById('total_durasi').textContent =
-            durasi + ' menit';
-
-        document.getElementById('total_dp').textContent =
-            formatRupiah(dp);
-
-        document.getElementById('sisa_pembayaran').textContent =
-            formatRupiah(sisa);
-
-        const slot = jadwal.options[jadwal.selectedIndex];
-
-        jadwal.setCustomValidity('');
-
-        if (
-            jadwal.value &&
-            slot &&
-            durasi > Number(slot.dataset.durasi)
-        ) {
-
-            const pesan =
-                'Durasi layanan melebihi waktu jadwal.';
 
             infoJadwal.textContent = pesan;
 
-            jadwal.setCustomValidity(pesan);
+            const paketDipilih = form.querySelector(
+                'input[name="layanan_id"]:checked'
+            );
 
-        } else {
+            tombolReservasi.disabled =
+                !paketDipilih ||
+                !nailist.value ||
+                !jadwal.value ||
+                jadwal.disabled ||
+                !jadwal.validity.valid;
 
-            infoJadwal.textContent = '';
         }
-    }
 
-    // Menampilkan jadwal sesuai Nailist yang dipilih
-    function filterJadwal() {
+        // Menampilkan jadwal berdasarkan nailist
+        function filterJadwal() {
 
-        let jumlah = 0;
+            let jumlah = 0;
 
-        Array.from(jadwal.options).forEach(function (option) {
+            Array.from(jadwal.options).forEach(function (option) {
 
-            if (option.value !== '') {
+                if (option.value !== '') {
 
-                const sesuai =
-                    option.dataset.nailist === nailist.value;
+                    const sesuai =
+                        option.dataset.nailist === nailist.value;
 
-                option.hidden = !sesuai;
+                    option.hidden = !sesuai;
 
-                option.disabled = !sesuai;
+                    option.disabled = !sesuai;
 
-                if (sesuai) {
-                    jumlah++;
+                    if (sesuai) {
+
+                        jumlah++;
+
+                    }
+
                 }
+
+            });
+
+            const pilihan = jadwal.options[jadwal.selectedIndex];
+
+            if (!pilihan || pilihan.disabled) {
+
+                jadwal.value = '';
+
             }
+
+            jadwal.disabled = !nailist.value || jumlah === 0;
+
+            if (!nailist.value) {
+
+                jadwal.options[0].textContent =
+                    'Pilih Nailist Terlebih Dahulu';
+
+            } else if (jumlah === 0) {
+
+                jadwal.options[0].textContent =
+                    'Tidak Ada Jadwal Tersedia';
+
+            } else {
+
+                jadwal.options[0].textContent =
+                    'Pilih Jadwal';
+
+            }
+
+            hitungTotal();
+
+        }
+
+        // Menghitung ulang ketika layanan berubah
+        pilihanLayanan.forEach(function (item) {
+
+            item.addEventListener(
+                'change',
+                hitungTotal
+            );
 
         });
 
-        const pilihan = jadwal.options[jadwal.selectedIndex];
+        nailist.addEventListener(
+            'change',
+            filterJadwal
+        );
 
-        if (!pilihan || pilihan.disabled) {
-            jadwal.value = '';
-        }
-
-        jadwal.options[0].textContent =
-            nailist.value && jumlah === 0
-                ? 'Tidak ada jadwal tersedia'
-                : '-- Pilih Jadwal --';
-
-        hitungTotal();
-    }
-
-    // Menghitung ulang ketika layanan berubah
-    pilihanLayanan.forEach(function (item) {
-
-        item.addEventListener(
+        jadwal.addEventListener(
             'change',
             hitungTotal
         );
 
+        // Konfirmasi sebelum menyimpan reservasi
+        form.addEventListener('submit', function (event) {
+
+            hitungTotal();
+
+            if (
+                tombolReservasi.disabled ||
+                !form.checkValidity()
+            ) {
+
+                event.preventDefault();
+
+                form.reportValidity();
+
+                return;
+
+            }
+
+            if (!confirm('Ajukan reservasi ini?')) {
+
+                event.preventDefault();
+
+            } else {
+
+                tombolReservasi.disabled = true;
+
+            }
+
+        });
+
+        // Menjalankan filter ketika halaman dibuka
+        filterJadwal();
+
     });
-
-    nailist.addEventListener(
-        'change',
-        filterJadwal
-    );
-
-    jadwal.addEventListener(
-        'change',
-        hitungTotal
-    );
-
-    // Menjalankan filter saat halaman pertama kali dibuka
-    filterJadwal();
 </script>
+
+@endpush
 
 @endsection

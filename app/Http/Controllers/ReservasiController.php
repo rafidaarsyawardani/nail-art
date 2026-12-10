@@ -19,19 +19,37 @@ class ReservasiController extends Controller
     {
         $role = session('user_role');
 
+        $filter = $request->validate([
+            'cari' => 'nullable|string|max:100',
+
+            'status' => 'nullable|in:pending,confirmed,in_progress,completed,rejected,cancelled',
+
+            'status_pembayaran' => 'nullable|string|max:50',
+
+            'tanggal' => 'nullable|date_format:Y-m-d',
+
+            'nailist_id' => 'nullable|integer|exists:nailist,id',
+        ]);
+
+        $cari = $filter['cari'] ?? '';
+        $status = $filter['status'] ?? null;
+        $statusPembayaran = $filter['status_pembayaran'] ?? null;
+        $tanggal = $filter['tanggal'] ?? null;
+        $nailistId = $filter['nailist_id'] ?? null;
+
         $query = Reservasi::with([
             'user',
             'nailist',
-            'jadwal'
-        ])->latest();
+            'jadwal',
+        ]);
 
-        // Customer hanya melihat reservasi miliknya
+        // Membatasi data berdasarkan role
         if ($role === 'customer') {
-            $query->where('user_id', $request->user()->id);
-        }
 
-        // Nailist hanya melihat reservasi yang ditugaskan
-        elseif ($role === 'nailist') {
+            $query->where('user_id', $request->user()->id);
+
+        } elseif ($role === 'nailist') {
+
             $nailist = $request->user()->nailist;
 
             abort_unless(
@@ -41,19 +59,100 @@ class ReservasiController extends Controller
             );
 
             $query->where('nailist_id', $nailist->id);
-        }
 
-        // Admin dapat melihat seluruh reservasi
-        elseif ($role !== 'admin') {
+        } elseif ($role !== 'admin') {
+
             abort(403, 'Akses ditolak.');
         }
 
-        $data = $query->paginate(10);
+        // Mengambil pilihan status pembayaran sesuai hak akses
+        $daftarStatusPembayaran = (clone $query)
+            ->whereNotNull('status_pembayaran')
+            ->distinct()
+            ->orderBy('status_pembayaran')
+            ->pluck('status_pembayaran');
 
-        return view('reservasi.index', compact(
-            'data',
-            'role'
-        ));
+        // Pencarian customer dan nailist
+        if ($cari !== '') {
+
+            $query->where(function ($q) use ($cari, $role) {
+
+                $q->whereHas('nailist', function ($n) use ($cari) {
+                    $n->where(
+                        'nama_nailist',
+                        'ilike',
+                        '%' . $cari . '%'
+                    );
+                });
+
+                if (in_array($role, ['admin', 'nailist'], true)) {
+
+                    $q->orWhereHas('user', function ($u) use ($cari) {
+                        $u->where(
+                            'name',
+                            'ilike',
+                            '%' . $cari . '%'
+                        );
+                    });
+
+                }
+
+            });
+        }
+
+        // Filter status reservasi
+        if ($status !== null) {
+            $query->where('status', $status);
+        }
+
+        // Filter status pembayaran
+        if ($statusPembayaran !== null) {
+            $query->where('status_pembayaran', $statusPembayaran);
+        }
+
+        // Filter tanggal berdasarkan jadwal reservasi
+        if ($tanggal !== null) {
+
+            $query->whereHas('jadwal', function ($q) use ($tanggal) {
+                $q->whereDate('mulai', $tanggal);
+            });
+
+        }
+
+        // Filter nailist khusus admin
+        if ($role === 'admin' && $nailistId !== null) {
+            $query->where('nailist_id', $nailistId);
+        }
+
+        // Pilihan nailist untuk filter admin
+        $daftarNailist = collect();
+
+        if ($role === 'admin') {
+
+            $daftarNailist = Nailist::orderBy('nama_nailist')
+                ->get();
+
+        } else {
+
+            $nailistId = null;
+
+        }
+
+        $data = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('reservasi.index', [
+            'data' => $data,
+            'role' => $role,
+            'cari' => $cari,
+            'status' => $status,
+            'statusPembayaran' => $statusPembayaran,
+            'tanggal' => $tanggal,
+            'nailistId' => $nailistId,
+            'daftarNailist' => $daftarNailist,
+            'daftarStatusPembayaran' => $daftarStatusPembayaran,
+        ]);
     }
 
     // Menampilkan form reservasi
@@ -183,15 +282,15 @@ class ReservasiController extends Controller
                 : null;
         }
 
-        return view('reservasi.create', compact(
-            'paket',
-            'tambahan',
-            'nailist',
-            'jadwal',
-            'pilihan',
-            'pilihanNailist',
-            'konsultasi'
-        ));
+        return view('reservasi.create', [
+            'paket' => $paket,
+            'tambahan' => $tambahan,
+            'nailist' => $nailist,
+            'jadwal' => $jadwal,
+            'pilihan' => $pilihan,
+            'pilihanNailist' => $pilihanNailist,
+            'konsultasi' => $konsultasi,
+        ]);
     }
 
     // Menyimpan transaksi reservasi

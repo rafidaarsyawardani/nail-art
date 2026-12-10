@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Models\Layanan;
@@ -17,19 +18,27 @@ class LayananController extends Controller
         $filter = $request->validate([
             'cari' => 'nullable|string|max:100',
             'kategori_id' => 'nullable|integer|exists:kategori_layanan,id',
+            'status' => 'nullable|in:1,0',
         ]);
 
         $cari = $filter['cari'] ?? '';
         $kategoriId = $filter['kategori_id'] ?? null;
+        $status = $filter['status'] ?? null;
 
         $role = $request->user()?->userRole?->role?->nama_role;
 
         $query = Layanan::with('kategori');
 
+        // Filter status berdasarkan role
         if ($role !== 'admin') {
             $query->where('status_aktif', true);
+
+            $status = null;
+        } elseif ($status !== null) {
+            $query->where('status_aktif', (bool) $status);
         }
 
+        // Filter nama layanan
         if ($cari !== '') {
             $query->where(
                 'nama_layanan',
@@ -38,6 +47,7 @@ class LayananController extends Controller
             );
         }
 
+        // Filter kategori layanan
         if ($kategoriId) {
             $query->where('kategori_id', $kategoriId);
         }
@@ -46,13 +56,15 @@ class LayananController extends Controller
             ->paginate(8)
             ->withQueryString();
 
-        $kategori = KategoriLayanan::orderBy('nama_kategori')->get();
+        $kategori = KategoriLayanan::orderBy('nama_kategori')
+            ->get();
 
         return view('layanan.index', [
             'data' => $data,
             'cari' => $cari,
             'kategori' => $kategori,
             'kategoriId' => $kategoriId,
+            'status' => $status,
             'role' => $role,
         ]);
     }
@@ -60,7 +72,8 @@ class LayananController extends Controller
     // Menampilkan form tambah layanan
     public function create()
     {
-        $kategori = KategoriLayanan::orderBy('nama_kategori')->get();
+        $kategori = KategoriLayanan::orderBy('nama_kategori')
+            ->get();
 
         $layanan = new Layanan();
 
@@ -116,7 +129,8 @@ class LayananController extends Controller
     {
         $layanan = Layanan::findOrFail($id);
 
-        $kategori = KategoriLayanan::orderBy('nama_kategori')->get();
+        $kategori = KategoriLayanan::orderBy('nama_kategori')
+            ->get();
 
         return view('layanan.edit', [
             'layanan' => $layanan,

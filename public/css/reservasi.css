@@ -1,0 +1,608 @@
+/* Reservation Page */
+
+.reservasi-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.reservasi-header {
+    text-align: center;
+    padding: 8px 0;
+    margin-bottom: 24px;
+}
+
+.reservasi-section-label {
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.reservasi-header .page-title {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+/* Consultation Card */
+
+.reservasi-konsultasi-card {
+    overflow: hidden;
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+.reservasi-konsultasi-card .card-header {
+    padding: 18px 24px;
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.reservasi-konsultasi-card .card-header h5 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.reservasi-konsultasi-card .card-body {
+    padding: 24px;
+}
+
+.reservasi-info-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+}
+
+.reservasi-info-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dark);
+}
+
+.reservasi-rekomendasi {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--dark);
+}
+
+/* Reservation Step */
+
+.reservasi-step-card,
+.reservasi-summary-card {
+    width: 100%;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.reservasi-step-card .card-header,
+.reservasi-summary-card .card-header {
+    padding: 18px 24px;
+    background-color: var(--white);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.reservasi-step-card .card-body,
+.reservasi-summary-card .card-body {
+    padding: 24px;
+}
+
+.reservasi-step-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.reservasi-step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.reservasi-step-heading h5 {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 4px;
+}
+
+.reservasi-step-heading p {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+.reservasi-optional {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+/* Service Selection */
+
+.reservasi-service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    overflow: hidden;
+    cursor: pointer;
+
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    transition: border-color var(--transition),
+                box-shadow var(--transition),
+                background-color var(--transition);
+}
+
+.reservasi-service-card:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.reservasi-service-card.selected {
+    border-color: var(--primary-dark);
+    background-color: #FFF8FB;
+    box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+.reservasi-service-card:focus-within {
+    outline: 2px solid var(--primary-dark);
+    outline-offset: 2px;
+}
+
+/* Service Image */
+
+.reservasi-service-image {
+    position: relative;
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    background-color: var(--surface);
+}
+
+.reservasi-service-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.reservasi-addon-image {
+    height: 150px;
+}
+
+.reservasi-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    height: 100%;
+
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.reservasi-image-placeholder i {
+    font-size: 32px;
+    color: #BAACA2;
+}
+
+/* Service Checkbox */
+
+.reservasi-service-check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+
+    background-color: var(--white);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+}
+
+.reservasi-service-check .form-check-input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.reservasi-service-check .form-check-input:checked {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+/* Service Information */
+
+.reservasi-service-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px;
+}
+
+.reservasi-service-category {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.reservasi-service-name {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--dark);
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.reservasi-service-price {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+
+    margin-top: auto;
+    margin-bottom: 6px;
+}
+
+.reservasi-service-duration {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+.reservasi-service-body .badge {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.5;
+}
+
+/* Reservation Summary */
+
+.reservasi-summary-card {
+    position: static;
+    margin-bottom: 24px;
+}
+
+.reservasi-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    font-size: 14px;
+}
+
+.reservasi-summary-row span {
+    color: var(--muted);
+}
+
+.reservasi-summary-row strong {
+    color: var(--dark);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.reservasi-summary-divider {
+    height: 1px;
+    background-color: var(--border);
+    margin: 20px 0;
+}
+
+.reservasi-total-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    height: 100%;
+    min-height: 120px;
+    padding: 20px;
+
+    background-color: var(--primary-light);
+    border-radius: var(--radius-md);
+}
+
+.reservasi-total-box span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--primary-dark);
+}
+
+.reservasi-total-box h3 {
+    font-family: var(--font-body);
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+.reservasi-summary-row .reservasi-dp {
+    color: var(--primary-dark);
+}
+
+/* Payment Information */
+
+.reservasi-payment-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 16px;
+    margin-top: 20px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.reservasi-payment-icon {
+    flex-shrink: 0;
+    font-size: 24px;
+    color: var(--primary-dark);
+    line-height: 1;
+}
+
+.reservasi-payment-info h6 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.reservasi-payment-info p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+/* Reservation Actions */
+
+.reservasi-summary-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.reservasi-summary-actions .btn {
+    min-height: 44px;
+    padding: 10px 22px;
+    font-size: 13px;
+}
+
+/* Reservation Detail */
+
+.reservasi-detail-finance {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    height: 100%;
+    min-height: 160px;
+    padding: 24px 16px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    text-align: center;
+}
+
+.reservasi-finance-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    margin-bottom: 12px;
+
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+
+    border-radius: var(--radius-md);
+    font-size: 21px;
+}
+
+.reservasi-finance-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.reservasi-finance-value {
+    font-family: var(--font-body);
+    font-size: 23px;
+    font-weight: 600;
+    color: var(--dark);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive Tablet */
+
+@media (max-width: 991.98px) {
+
+    .reservasi-header .page-title {
+        font-size: 32px;
+    }
+
+    .reservasi-service-image {
+        height: 180px;
+    }
+
+    .reservasi-addon-image {
+        height: 140px;
+    }
+
+    .reservasi-total-box h3 {
+        font-size: 27px;
+    }
+
+}
+
+/* Responsive Mobile */
+
+@media (max-width: 767.98px) {
+
+    .reservasi-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .reservasi-header {
+        padding: 8px 0;
+        margin-bottom: 20px;
+    }
+
+    .reservasi-header .page-title {
+        font-size: 28px;
+    }
+
+    .reservasi-step-card .card-header,
+    .reservasi-summary-card .card-header {
+        padding: 16px;
+    }
+
+    .reservasi-step-card .card-body,
+    .reservasi-summary-card .card-body {
+        padding: 16px;
+    }
+
+    .reservasi-konsultasi-card .card-header,
+    .reservasi-konsultasi-card .card-body {
+        padding: 16px;
+    }
+
+    .reservasi-step-number {
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+    }
+
+    .reservasi-step-heading h5 {
+        font-size: 14px;
+    }
+
+    .reservasi-service-image {
+        height: 170px;
+    }
+
+    .reservasi-addon-image {
+        height: 140px;
+    }
+
+    .reservasi-total-box {
+        min-height: 100px;
+        padding: 16px;
+    }
+
+    .reservasi-summary-actions .btn {
+        flex: 1;
+    }
+
+    .reservasi-detail-finance {
+    min-height: 140px;
+    padding: 18px 16px;
+    }
+
+    .reservasi-finance-value {
+        font-size: 20px;
+    }
+
+}
+
+/* Responsive Small Mobile */
+
+@media (max-width: 575.98px) {
+
+    .reservasi-service-image {
+        height: 200px;
+    }
+
+    .reservasi-addon-image {
+        height: 160px;
+    }
+
+    .reservasi-service-body {
+        padding: 14px;
+    }
+
+    .reservasi-service-name {
+        font-size: 14px;
+    }
+
+    .reservasi-service-price {
+        font-size: 15px;
+    }
+
+    .reservasi-summary-row {
+        font-size: 13px;
+    }
+
+    .reservasi-total-box h3 {
+        font-size: 26px;
+    }
+
+    .reservasi-payment-info {
+        padding: 12px;
+    }
+
+    .reservasi-summary-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .reservasi-summary-actions .btn {
+        width: 100%;
+    }
+
+}

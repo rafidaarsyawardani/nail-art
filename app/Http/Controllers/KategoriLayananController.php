@@ -14,30 +14,45 @@ class KategoriLayananController extends Controller
         'kuku_asli',
         'manicure',
         'pedicure',
-        'add_ons'
+        'add_ons',
     ];
 
     // Menampilkan dan mencari kategori
     public function index(Request $request)
     {
-        $request->validate([
-            'search' => 'nullable|string|max:100'
+        $filter = $request->validate([
+            'search' => 'nullable|string|max:100',
         ]);
 
-        $search = $request->input('search');
+        $search = $filter['search'] ?? null;
 
         $data = KategoriLayanan::withCount('layanan')
-            ->when($search, function ($query) use ($search) {
+            ->when($search !== null, function ($query) use ($search) {
+
                 $query->where(function ($q) use ($search) {
-                    $q->where('kode_kategori', 'ilike', "%{$search}%")
-                      ->orWhere('nama_kategori', 'ilike', "%{$search}%");
+
+                    $q->where(
+                        'kode_kategori',
+                        'ilike',
+                        "%{$search}%"
+                    )
+                    ->orWhere(
+                        'nama_kategori',
+                        'ilike',
+                        "%{$search}%"
+                    );
+
                 });
+
             })
             ->orderBy('id')
             ->paginate(10)
             ->withQueryString();
 
-        return view('kategori-layanan.index', compact('data'));
+        return view('kategori-layanan.index', [
+            'data' => $data,
+            'search' => $search,
+        ]);
     }
 
     // Menampilkan form tambah
@@ -55,15 +70,25 @@ class KategoriLayananController extends Controller
                 'string',
                 'max:30',
                 'regex:/^[a-z0-9_]+$/',
-                'unique:kategori_layanan,kode_kategori'
+                'unique:kategori_layanan,kode_kategori',
             ],
-            'nama_kategori' => 'required|string|max:100'
-        ]);
+
+            'nama_kategori' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+        ], $this->pesanValidasi());
 
         KategoriLayanan::create($validated);
 
-        return redirect()->route('kategori-layanan.index')
-            ->with('success', 'Kategori berhasil ditambahkan.');
+        return redirect()
+            ->route('kategori-layanan.index')
+            ->with(
+                'success',
+                'Kategori berhasil ditambahkan.'
+            );
     }
 
     // Menampilkan detail kategori
@@ -71,19 +96,25 @@ class KategoriLayananController extends Controller
     {
         $kategori = $kategori_layanan;
 
-        $layanan = $kategori->layanan()
-            ->paginate(10);
+        $kategori->loadCount('layanan');
 
-        return view('kategori-layanan.show',
-            compact('kategori', 'layanan'));
+        $layanan = $kategori->layanan()
+            ->orderBy('nama_layanan')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('kategori-layanan.show', [
+            'kategori' => $kategori,
+            'layanan' => $layanan,
+        ]);
     }
 
     // Menampilkan form edit
     public function edit(KategoriLayanan $kategori_layanan)
     {
-        $kategori = $kategori_layanan;
-
-        return view('kategori-layanan.edit', compact('kategori'));
+        return view('kategori-layanan.edit', [
+            'kategori' => $kategori_layanan,
+        ]);
     }
 
     // Memperbarui kategori
@@ -97,13 +128,21 @@ class KategoriLayananController extends Controller
                 'string',
                 'max:30',
                 'regex:/^[a-z0-9_]+$/',
-                Rule::unique('kategori_layanan', 'kode_kategori')
-                    ->ignore($kategori_layanan->id)
+                Rule::unique(
+                    'kategori_layanan',
+                    'kode_kategori'
+                )->ignore($kategori_layanan->id),
             ],
-            'nama_kategori' => 'required|string|max:100'
-        ]);
 
-        // Melindungi kode kategori yang digunakan reservasi
+            'nama_kategori' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+        ], $this->pesanValidasi());
+
+        // Melindungi kode kategori bawaan dan kategori yang digunakan
         if (
             in_array(
                 $kategori_layanan->kode_kategori,
@@ -120,20 +159,25 @@ class KategoriLayananController extends Controller
                     ->withInput()
                     ->withErrors([
                         'kode_kategori' =>
-                        'Kode kategori ini tidak boleh diubah.'
+                            'Kode kategori ini tidak boleh diubah.',
                     ]);
             }
         }
 
         $kategori_layanan->update($validated);
 
-        return redirect()->route('kategori-layanan.index')
-            ->with('success', 'Kategori berhasil diperbarui.');
+        return redirect()
+            ->route('kategori-layanan.index')
+            ->with(
+                'success',
+                'Kategori berhasil diperbarui.'
+            );
     }
 
     // Menghapus kategori
     public function destroy(KategoriLayanan $kategori_layanan)
     {
+        // Mencegah penghapusan kategori bawaan
         if (
             in_array(
                 $kategori_layanan->kode_kategori,
@@ -147,16 +191,23 @@ class KategoriLayananController extends Controller
             );
         }
 
+        // Memeriksa kategori yang masih memiliki layanan
         if ($kategori_layanan->layanan()->exists()) {
+
             return back()->with(
                 'error',
                 'Kategori masih digunakan oleh data layanan.'
             );
+
         }
 
         try {
+
             $kategori_layanan->delete();
+
         } catch (QueryException $e) {
+
+            // Menangani pelanggaran foreign key PostgreSQL
             if ($e->getCode() !== '23503') {
                 throw $e;
             }
@@ -167,7 +218,41 @@ class KategoriLayananController extends Controller
             );
         }
 
-        return redirect()->route('kategori-layanan.index')
-            ->with('success', 'Kategori berhasil dihapus.');
+        return redirect()
+            ->route('kategori-layanan.index')
+            ->with(
+                'success',
+                'Kategori berhasil dihapus.'
+            );
+    }
+
+    // Pesan validasi kategori
+    private function pesanValidasi(): array
+    {
+        return [
+            'kode_kategori.required' =>
+                'Kode kategori wajib diisi.',
+
+            'kode_kategori.string' =>
+                'Kode kategori harus berupa teks.',
+
+            'kode_kategori.max' =>
+                'Kode kategori maksimal 30 karakter.',
+
+            'kode_kategori.regex' =>
+                'Kode kategori hanya boleh berisi huruf kecil, angka, dan underscore.',
+
+            'kode_kategori.unique' =>
+                'Kode kategori sudah digunakan.',
+
+            'nama_kategori.required' =>
+                'Nama kategori wajib diisi.',
+
+            'nama_kategori.string' =>
+                'Nama kategori harus berupa teks.',
+
+            'nama_kategori.max' =>
+                'Nama kategori maksimal 100 karakter.',
+        ];
     }
 }

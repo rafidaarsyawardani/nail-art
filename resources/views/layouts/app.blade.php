@@ -1,32 +1,45 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="id">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- CSRF Token -->
+    {{-- CSRF Token --}}
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', config('app.name', 'Nail Art'))</title>
+    {{-- Page Title --}}
+    <title>@yield('title', 'Beranda') | Dear Nails</title>
 
-    <!-- Google Fonts -->
+    {{-- Google Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
           rel="stylesheet">
 
-    <!-- Bootstrap dan JavaScript -->
+    {{-- Bootstrap dan JavaScript --}}
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 
-    <!-- Bootstrap Icons -->
+    {{-- Bootstrap Icons --}}
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Custom CSS -->
+    {{-- Global Stylesheet --}}
     <link rel="stylesheet" href="{{ asset('css/nail-art.css') }}">
 
+    {{-- Page Stylesheets --}}
+    <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/layanan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/reservasi.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pembayaran.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pembatalan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/konsultasi.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/report.css') }}">
+
+    {{-- Additional Styles --}}
     @stack('styles')
 </head>
 
@@ -36,23 +49,26 @@
 
         @if(auth()->check() && in_array(session('user_role'), ['admin', 'nailist'], true))
 
-            {{-- Navbar Admin dan Nailist --}}
+            {{-- =========================
+                 INTERNAL LAYOUT
+                 Admin dan Nailist
+            ========================= --}}
+
             @include('layouts.partials.navbar')
 
             <div class="panel-layout">
 
-                {{-- Sidebar --}}
+                {{-- Sidebar Navigation --}}
                 @include('layouts.partials.sidebar')
 
-                <div class="d-flex flex-column flex-grow-1"
-                     style="min-width: 0;">
+                <div class="panel-main">
 
-                    {{-- Konten halaman --}}
+                    {{-- Main Content --}}
                     <main class="panel-content">
                         @yield('content')
                     </main>
 
-                    {{-- Footer internal --}}
+                    {{-- Internal Footer --}}
                     @include('layouts.partials.footer')
 
                 </div>
@@ -61,22 +77,28 @@
 
         @else
 
-            {{-- Navbar Guest dan Customer --}}
+            {{-- =========================
+                 PUBLIC LAYOUT
+                 Guest dan Customer
+            ========================= --}}
+
             @include('layouts.partials.navbar-public')
 
-            {{-- Konten halaman --}}
-            <main class="flex-grow-1">
+            {{-- Main Content --}}
+            <main class="public-content">
                 @yield('content')
             </main>
 
-            {{-- Footer publik --}}
+            {{-- Public Footer --}}
             @include('layouts.partials.footer-public')
 
         @endif
 
     </div>
 
+    {{-- Additional Scripts --}}
     @stack('scripts')
 
 </body>
+
 </html>

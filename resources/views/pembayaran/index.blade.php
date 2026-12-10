@@ -1,248 +1,618 @@
-
 @extends('layouts.app')
 
 @section('title', 'Pengelolaan Pembayaran')
 
 @section('content')
 
-<div class="container py-4">
+@php
+    $adaFilter = request()->filled('cari');
 
-    <div class="mb-4">
-        <h3>Pengelolaan Pembayaran</h3>
-        <p class="text-muted">
-            Kelola verifikasi pembayaran DP dan pencatatan pelunasan customer.
-        </p>
+    $daftarMetode = [
+        'tunai' => 'Tunai',
+        'qris' => 'QRIS',
+        'transfer_bank' => 'Transfer Bank',
+    ];
+@endphp
+
+<div class="container-fluid">
+
+    {{-- Judul halaman --}}
+    <div class="page-header">
+
+        <div>
+            <h1 class="page-title">
+                Pengelolaan Pembayaran
+            </h1>
+
+            <p class="page-description">
+                Kelola verifikasi pembayaran DP dan pencatatan pelunasan customer.
+            </p>
+        </div>
+
     </div>
 
+    {{-- Notifikasi berhasil --}}
     @if(session('success'))
-        <div class="alert alert-success">
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+            <i class="bi bi-check-circle me-2"></i>
+
             {{ session('success') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
         </div>
+
     @endif
 
+    {{-- Notifikasi gagal --}}
     @if(session('error'))
-        <div class="alert alert-danger">
+
+        <div class="alert alert-danger alert-dismissible fade show">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+
             {{ session('error') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
         </div>
+
     @endif
 
+    {{-- Validasi --}}
     @if($errors->any())
+
         <div class="alert alert-danger">
+
+            <div class="fw-semibold mb-2">
+                Pembayaran belum dapat diproses.
+            </div>
+
             <ul class="mb-0">
+
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
+
             </ul>
+
         </div>
+
     @endif
 
-    {{-- PENGAJUAN DP --}}
-    <div class="card shadow-sm border-0 mb-4">
-
-        <div class="card-header bg-white py-3">
-            <h5 class="mb-0">Pengajuan Pembayaran DP</h5>
-        </div>
+    {{-- Pencarian pembayaran --}}
+    <div class="card mb-4">
 
         <div class="card-body">
 
-            @if($pengajuanDp->count() > 0)
+            <form action="{{ route('pembayaran.index') }}"
+                  method="GET">
 
-                <div class="table-responsive">
+                <div class="row g-3 align-items-end">
 
-                    <table class="table table-bordered align-middle">
+                    <div class="col-lg-6 col-md-8">
 
-                        <thead class="table-light">
-                            <tr>
-                                <th>No.</th>
-                                <th>Customer</th>
-                                <th>Reservasi</th>
-                                <th>Nominal DP</th>
-                                <th>Metode</th>
-                                <th>Bukti Pembayaran</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
+                        <label for="cari" class="form-label">
+                            Cari Pembayaran
+                        </label>
 
-                        <tbody>
+                        <div class="input-group">
 
-                            @foreach($pengajuanDp as $index => $item)
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
 
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
+                            <input type="search"
+                                   name="cari"
+                                   id="cari"
+                                   class="form-control @error('cari') is-invalid @enderror"
+                                   value="{{ $cari }}"
+                                   maxlength="100"
+                                   placeholder="Nama customer atau ID reservasi">
 
-                                    <td>
-                                        {{ $item->user->name ?? '-' }}
-                                    </td>
+                            @error('cari')
 
-                                    <td>
-                                        #{{ $item->reservasi_id }}
-                                    </td>
+                                <div class="invalid-feedback">
+                                    {{ $message }}
+                                </div>
 
-                                    <td>
-                                        Rp {{ number_format($item->nominal, 0, ',', '.') }}
-                                    </td>
+                            @enderror
 
-                                    <td>
-                                        {{ ucfirst(str_replace('_', ' ', $item->metode_pembayaran ?? '-')) }}
-                                    </td>
+                        </div>
 
-                                    <td>
-                                        @if($item->bukti_pembayaran)
-                                            <a href="{{ asset('storage/' . $item->bukti_pembayaran) }}"
-                                               target="_blank"
-                                               rel="noopener noreferrer"
-                                               class="btn btn-sm btn-outline-primary">
-                                                Lihat Bukti
-                                            </a>
-                                        @else
-                                            -
-                                        @endif
-                                    </td>
+                    </div>
 
-                                    <td>
-                                        <form action="{{ route('pembayaran.verifikasi-dp', $item->id) }}"
-                                              method="POST">
+                    <div class="col-lg-4 col-md-4">
 
-                                            @csrf
-                                            @method('PATCH')
+                        <div class="d-flex gap-2">
 
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-success"
-                                                    onclick="return confirm('Verifikasi pembayaran DP ini?')">
-                                                Verifikasi
-                                            </button>
+                            <button type="submit"
+                                    class="btn btn-primary">
 
-                                        </form>
-                                    </td>
+                                <i class="bi bi-search me-1"></i>
+                                Cari
 
-                                </tr>
+                            </button>
 
-                            @endforeach
+                            <a href="{{ route('pembayaran.index') }}"
+                               class="btn btn-outline-secondary">
 
-                        </tbody>
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Reset
 
-                    </table>
+                            </a>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
-            @else
-
-                <div class="text-center py-4">
-                    <p class="text-muted mb-0">
-                        Belum ada pengajuan pembayaran DP.
-                    </p>
-                </div>
-
-            @endif
+            </form>
 
         </div>
+
     </div>
 
-    {{-- PELUNASAN --}}
-    <div class="card shadow-sm border-0">
+    {{-- Pengajuan pembayaran DP --}}
+    <div class="card mb-4">
 
-        <div class="card-header bg-white py-3">
-            <h5 class="mb-0">Pencatatan Pelunasan</h5>
+        <div class="card-header d-flex flex-wrap
+                    justify-content-between align-items-center gap-2">
+
+            <div>
+
+                <h5 class="fw-semibold mb-1">
+                    Pengajuan Pembayaran DP
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Periksa dan verifikasi pembayaran uang muka customer.
+                </p>
+
+            </div>
+
+            <span class="badge badge-soft-warning">
+
+                {{ $pengajuanDp->total() }} pengajuan
+
+            </span>
+
         </div>
 
         <div class="card-body">
 
-            @if($reservasiBelumLunas->count() > 0)
+            <div class="table-responsive">
 
-                <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
 
-                    <table class="table table-bordered align-middle">
+                    <thead>
 
-                        <thead class="table-light">
+                        <tr>
+                            <th class="text-center">No.</th>
+                            <th>Customer</th>
+                            <th>Reservasi</th>
+                            <th>Nominal DP</th>
+                            <th>Metode</th>
+                            <th class="text-center">Bukti Pembayaran</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @forelse($pengajuanDp as $item)
+
                             <tr>
-                                <th>No.</th>
-                                <th>Customer</th>
-                                <th>Reservasi</th>
-                                <th>Total Harga</th>
-                                <th>Sudah Dibayar</th>
-                                <th>Sisa Tagihan</th>
-                                <th>Metode Pelunasan</th>
-                                <th>Aksi</th>
+
+                                <td class="text-center">
+
+                                    {{ $pengajuanDp->firstItem() + $loop->index }}
+
+                                </td>
+
+                                <td class="fw-medium">
+
+                                    {{ $item->user?->name ?? '-' }}
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{{ route('reservasi.show', $item->reservasi_id) }}"
+                                       class="text-decoration-none fw-medium">
+
+                                        #{{ $item->reservasi_id }}
+
+                                    </a>
+
+                                </td>
+
+                                <td class="fw-semibold text-nowrap">
+
+                                    Rp{{ number_format(
+                                        $item->nominal, 0, ',', '.'
+                                    ) }}
+
+                                </td>
+
+                                <td>
+
+                                    <span class="badge badge-soft-secondary">
+
+                                        {{ $daftarMetode[$item->metode_pembayaran]
+                                            ?? '-' }}
+
+                                    </span>
+
+                                </td>
+
+                                {{-- Bukti pembayaran --}}
+                                <td class="text-center">
+
+                                    @if($item->bukti_pembayaran)
+
+                                        <a href="{{ asset('storage/' . $item->bukti_pembayaran) }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="btn btn-outline-primary btn-sm text-nowrap">
+
+                                            <i class="bi bi-image me-1"></i>
+                                            Lihat Bukti
+
+                                        </a>
+
+                                    @else
+
+                                        <span class="text-muted">
+                                            -
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+                                {{-- Verifikasi pembayaran --}}
+                                <td class="text-center">
+
+                                    <form action="{{ route('pembayaran.verifikasi-dp', $item->id) }}"
+                                          method="POST"
+                                          class="m-0"
+                                          onsubmit="return confirm('Verifikasi pembayaran DP ini?')">
+
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm text-nowrap">
+
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Verifikasi
+
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
                             </tr>
-                        </thead>
 
-                        <tbody>
+                        @empty
 
-                            @foreach($reservasiBelumLunas as $index => $reservasi)
+                            <tr>
 
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
+                                <td colspan="7">
 
-                                    <td>
-                                        {{ $reservasi->user->name ?? '-' }}
-                                    </td>
+                                    <div class="empty-state">
 
-                                    <td>
-                                        #{{ $reservasi->id }}
-                                    </td>
+                                        <i class="bi bi-wallet2 empty-state-icon"></i>
 
-                                    <td>
-                                        Rp {{ number_format($reservasi->total_harga, 0, ',', '.') }}
-                                    </td>
+                                        <h5>
 
-                                    <td>
-                                        Rp {{ number_format($reservasi->total_dibayar, 0, ',', '.') }}
-                                    </td>
+                                            {{ $adaFilter
+                                                ? 'Pengajuan DP Tidak Ditemukan'
+                                                : 'Belum Ada Pengajuan DP' }}
 
-                                    <td class="fw-bold text-danger">
-                                        Rp {{ number_format($reservasi->total_harga - $reservasi->total_dibayar, 0, ',', '.') }}
-                                    </td>
+                                        </h5>
 
-                                    <td>
-                                        <form action="{{ route('pembayaran.pelunasan', $reservasi->id) }}"
-                                              method="POST">
+                                        <p class="mb-0">
 
-                                            @csrf
+                                            @if($adaFilter)
 
-                                            <select name="metode_pembayaran"
-                                                    class="form-select form-select-sm"
-                                                    required>
+                                                Tidak ada pengajuan DP
+                                                yang sesuai dengan pencarian.
 
-                                                <option value="">Pilih metode</option>
-                                                <option value="tunai">Tunai</option>
-                                                <option value="qris">QRIS</option>
-                                                <option value="transfer_bank">Transfer Bank</option>
+                                            @else
 
-                                            </select>
+                                                Belum ada pembayaran DP
+                                                yang menunggu verifikasi.
 
-                                    </td>
+                                            @endif
 
-                                    <td>
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-primary"
-                                                    onclick="return confirm('Catat pelunasan reservasi ini?')">
-                                                Catat Pelunasan
-                                            </button>
+                                        </p>
 
-                                        </form>
-                                    </td>
+                                        @if($adaFilter)
 
-                                </tr>
+                                            <a href="{{ route('pembayaran.index') }}"
+                                               class="btn btn-outline-primary btn-sm mt-3">
 
-                            @endforeach
+                                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                                Tampilkan Semua
 
-                        </tbody>
+                                            </a>
 
-                    </table>
+                                        @endif
 
-                </div>
+                                    </div>
 
-            @else
+                                </td>
 
-                <div class="text-center py-4">
-                    <p class="text-muted mb-0">
-                        Belum ada reservasi yang menunggu pelunasan.
-                    </p>
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {{-- Pagination pengajuan DP --}}
+            @if($pengajuanDp->hasPages())
+
+                <div class="mt-4">
+
+                    {{ $pengajuanDp->links('pagination::bootstrap-5') }}
+
                 </div>
 
             @endif
 
         </div>
+
+    </div>
+
+    {{-- Pencatatan pelunasan --}}
+    <div class="card mb-4">
+
+        <div class="card-header d-flex flex-wrap
+                    justify-content-between align-items-center gap-2">
+
+            <div>
+
+                <h5 class="fw-semibold mb-1">
+                    Pencatatan Pelunasan
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Catat pembayaran sisa tagihan reservasi customer.
+                </p>
+
+            </div>
+
+            <span class="badge badge-soft-primary">
+
+                {{ $reservasiBelumLunas->total() }} reservasi
+
+            </span>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+
+                        <tr>
+                            <th class="text-center">No.</th>
+                            <th>Customer</th>
+                            <th>Reservasi</th>
+                            <th>Total Harga</th>
+                            <th>Sudah Dibayar</th>
+                            <th>Sisa Tagihan</th>
+                            <th>Metode Pelunasan</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @forelse($reservasiBelumLunas as $reservasi)
+
+                            <tr>
+
+                                <td class="text-center">
+
+                                    {{ $reservasiBelumLunas->firstItem() + $loop->index }}
+
+                                </td>
+
+                                <td class="fw-medium">
+
+                                    {{ $reservasi->user?->name ?? '-' }}
+
+                                </td>
+
+                                <td>
+
+                                    <a href="{{ route('reservasi.show', $reservasi->id) }}"
+                                       class="text-decoration-none fw-medium">
+
+                                        #{{ $reservasi->id }}
+
+                                    </a>
+
+                                </td>
+
+                                <td class="text-nowrap">
+
+                                    Rp{{ number_format(
+                                        $reservasi->total_harga,
+                                        0, ',', '.'
+                                    ) }}
+
+                                </td>
+
+                                <td class="text-success text-nowrap">
+
+                                    Rp{{ number_format(
+                                        $reservasi->total_dibayar,
+                                        0, ',', '.'
+                                    ) }}
+
+                                </td>
+
+                                <td class="fw-semibold text-primary text-nowrap">
+
+                                    Rp{{ number_format(
+                                        max(
+                                            0,
+                                            $reservasi->total_harga -
+                                            $reservasi->total_dibayar
+                                        ),
+                                        0, ',', '.'
+                                    ) }}
+
+                                </td>
+
+                                {{-- Metode pelunasan --}}
+                                <td>
+
+                                    <form id="form-pelunasan-{{ $reservasi->id }}"
+                                          action="{{ route('pembayaran.pelunasan', $reservasi->id) }}"
+                                          method="POST"
+                                          class="m-0"
+                                          onsubmit="return confirm('Catat pelunasan reservasi ini?')">
+
+                                        @csrf
+
+                                        <select name="metode_pembayaran"
+                                                class="form-select form-select-sm pembayaran-metode-select"
+                                                aria-label="Metode pelunasan reservasi {{ $reservasi->id }}"
+                                                required>
+
+                                            <option value="">
+                                                Pilih Metode
+                                            </option>
+
+                                            @foreach($daftarMetode as $nilai => $label)
+
+                                                <option value="{{ $nilai }}">
+                                                    {{ $label }}
+                                                </option>
+
+                                            @endforeach
+
+                                        </select>
+
+                                    </form>
+
+                                </td>
+
+                                {{-- Catat pelunasan --}}
+                                <td class="text-center">
+
+                                    <button type="submit"
+                                            form="form-pelunasan-{{ $reservasi->id }}"
+                                            class="btn btn-primary btn-sm text-nowrap">
+
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Catat Pelunasan
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        @empty
+
+                            <tr>
+
+                                <td colspan="8">
+
+                                    <div class="empty-state">
+
+                                        <i class="bi bi-receipt empty-state-icon"></i>
+
+                                        <h5>
+
+                                            {{ $adaFilter
+                                                ? 'Tagihan Tidak Ditemukan'
+                                                : 'Belum Ada Tagihan Pelunasan' }}
+
+                                        </h5>
+
+                                        <p class="mb-0">
+
+                                            @if($adaFilter)
+
+                                                Tidak ada tagihan pelunasan
+                                                yang sesuai dengan pencarian.
+
+                                            @else
+
+                                                Belum ada reservasi
+                                                yang menunggu pelunasan.
+
+                                            @endif
+
+                                        </p>
+
+                                        @if($adaFilter)
+
+                                            <a href="{{ route('pembayaran.index') }}"
+                                               class="btn btn-outline-primary btn-sm mt-3">
+
+                                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                                Tampilkan Semua
+
+                                            </a>
+
+                                        @endif
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {{-- Pagination pelunasan --}}
+            @if($reservasiBelumLunas->hasPages())
+
+                <div class="mt-4">
+
+                    {{ $reservasiBelumLunas->links('pagination::bootstrap-5') }}
+
+                </div>
+
+            @endif
+
+        </div>
+
     </div>
 
 </div>

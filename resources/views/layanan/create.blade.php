@@ -1,11 +1,37 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="container">
+@section('title', 'Tambah Layanan')
 
-    <div class="card">
+@section('content')
+
+<div class="container-fluid layanan-page">
+
+    {{-- Judul halaman --}}
+    <div class="page-header">
+
+        <div>
+
+            <h1 class="page-title">
+                Tambah Layanan
+            </h1>
+
+            <p class="page-description">
+                Tambahkan layanan baru Dear Nails Studio.
+            </p>
+
+        </div>
+
+    </div>
+
+    {{-- Form tambah layanan --}}
+    <div class="card layanan-form-card">
+
         <div class="card-header">
-            Tambah Layanan Nail Art
+
+            <h5 class="mb-0">
+                Informasi Layanan
+            </h5>
+
         </div>
 
         <div class="card-body">
@@ -21,7 +47,9 @@
             </form>
 
         </div>
+
     </div>
 
 </div>
+
 @endsection

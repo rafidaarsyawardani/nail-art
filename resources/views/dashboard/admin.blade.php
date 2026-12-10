@@ -7,13 +7,12 @@
 <div class="container-fluid admin-dashboard">
 
     {{-- Judul halaman --}}
-    <div class="d-flex flex-wrap justify-content-between
-                align-items-center gap-3 mb-4">
+    <div class="page-header">
 
         <div>
-            <h2 class="mb-1">Dashboard</h2>
+            <h1 class="page-title">Dashboard</h1>
 
-            <p class="text-muted mb-0">
+            <p class="page-description">
                 Ringkasan aktivitas dan operasional studio.
             </p>
         </div>
@@ -60,7 +59,7 @@
 
                 <div class="card dashboard-card h-100">
 
-                    <div class="card-body text-center py-4">
+                    <div class="card-body dashboard-stat-body text-center py-4">
 
                         <div class="dashboard-icon mx-auto mb-3">
                             <i class="bi {{ $item['icon'] }}"></i>
@@ -92,7 +91,7 @@
 
             <div class="card dashboard-card h-100">
 
-                <div class="card-body p-4">
+                <div class="card-body dashboard-panel-body">
 
                     <h5 class="fw-semibold mb-1">
                         Status Reservasi
@@ -110,6 +109,7 @@
                         </canvas>
 
                         <div class="chart-center">
+
                             <h3 class="fw-semibold mb-0">
                                 {{ $totalReservasi }}
                             </h3>
@@ -117,6 +117,7 @@
                             <small class="text-muted">
                                 Total Reservasi
                             </small>
+
                         </div>
 
                     </div>
@@ -132,7 +133,7 @@
                         ];
                     @endphp
 
-                    <div class="row g-3 mt-3">
+                    <div class="row g-3 mt-3 dashboard-legend">
 
                         @foreach($legenda as $item)
 
@@ -149,7 +150,7 @@
                                     </small>
 
                                     <span class="fw-semibold ms-auto">
-                                        {{ $statusReservasi[$item[1]] }}
+                                        {{ $statusReservasi[$item[1]] ?? 0 }}
                                     </span>
 
                                 </div>
@@ -171,14 +172,14 @@
 
             <div class="card dashboard-card studio-card h-100">
 
-                <img src="{{ asset('images/dashboard-nail.jpg') }}"
+                <img src="{{ asset('images/guest-nail.jpg') }}"
                      class="studio-image"
-                     alt="Koleksi nail art Glam Nails Studio">
+                     alt="Koleksi nail art Dear Nails Studio">
 
-                <div class="card-body p-4">
+                <div class="card-body dashboard-panel-body studio-details">
 
                     <h4 class="text-center mb-2">
-                        Glam Nails Studio
+                        Dear Nails Studio
                     </h4>
 
                     <p class="text-muted text-center small">
@@ -234,7 +235,7 @@
     {{-- Reservasi terbaru --}}
     <div class="card dashboard-card mb-4">
 
-        <div class="card-body p-4">
+        <div class="card-body dashboard-panel-body">
 
             <div class="d-flex flex-wrap justify-content-between
                         align-items-center gap-3 mb-4">
@@ -286,9 +287,13 @@
 
                             <tr>
 
-                                <td>{{ $loop->iteration }}</td>
+                                <td>
+                                    {{ $loop->iteration }}
+                                </td>
 
-                                <td>{{ $item->user->name }}</td>
+                                <td>
+                                    {{ $item->user->name }}
+                                </td>
 
                                 <td>
                                     {{ $item->nailist->nama_nailist }}
@@ -319,43 +324,43 @@
                                     @switch($item->status)
 
                                         @case('pending')
-                                            <span class="badge bg-warning text-dark">
+                                            <span class="badge badge-soft-warning">
                                                 Menunggu Konfirmasi
                                             </span>
                                             @break
 
                                         @case('confirmed')
-                                            <span class="badge bg-success">
+                                            <span class="badge dashboard-badge-confirmed">
                                                 Dikonfirmasi
                                             </span>
                                             @break
 
                                         @case('in_progress')
-                                            <span class="badge bg-info text-dark">
+                                            <span class="badge badge-soft-info">
                                                 Sedang Dikerjakan
                                             </span>
                                             @break
 
                                         @case('completed')
-                                            <span class="badge bg-success">
+                                            <span class="badge badge-soft-success">
                                                 Selesai
                                             </span>
                                             @break
 
                                         @case('rejected')
-                                            <span class="badge bg-danger">
+                                            <span class="badge badge-soft-danger">
                                                 Ditolak
                                             </span>
                                             @break
 
                                         @case('cancelled')
-                                            <span class="badge bg-secondary">
+                                            <span class="badge badge-soft-secondary">
                                                 Dibatalkan
                                             </span>
                                             @break
 
                                         @default
-                                            <span class="badge bg-secondary">
+                                            <span class="badge badge-soft-secondary">
                                                 {{ ucfirst($item->status) }}
                                             </span>
 
@@ -366,7 +371,7 @@
                                 <td>
 
                                     <a href="{{ route('reservasi.show', $item->id) }}"
-                                       class="btn btn-outline-primary btn-sm"
+                                       class="btn btn-outline-primary btn-action"
                                        title="Detail Reservasi"
                                        aria-label="Detail Reservasi">
 
@@ -414,12 +419,12 @@
     const statusReservasi = @json($statusReservasi);
 
     const jumlah = [
-        statusReservasi.pending,
-        statusReservasi.confirmed,
-        statusReservasi.in_progress,
-        statusReservasi.completed,
-        statusReservasi.rejected,
-        statusReservasi.cancelled
+        Number(statusReservasi.pending ?? 0),
+        Number(statusReservasi.confirmed ?? 0),
+        Number(statusReservasi.in_progress ?? 0),
+        Number(statusReservasi.completed ?? 0),
+        Number(statusReservasi.rejected ?? 0),
+        Number(statusReservasi.cancelled ?? 0)
     ];
 
     const warna = [
@@ -433,44 +438,50 @@
 
     const kosong = jumlah.every(value => value === 0);
 
-    new Chart(document.getElementById('reservasiChart'), {
-        type: 'doughnut',
+    if (typeof Chart !== 'undefined') {
 
-        data: {
-            labels: kosong ? ['Belum ada reservasi'] : [
-                'Menunggu Konfirmasi',
-                'Dikonfirmasi',
-                'Sedang Dikerjakan',
-                'Selesai',
-                'Ditolak',
-                'Dibatalkan'
-            ],
+        new Chart(document.getElementById('reservasiChart'), {
 
-            datasets: [{
-                data: kosong ? [1] : jumlah,
-                backgroundColor: kosong ? ['#EEE7E2'] : warna,
-                borderWidth: 3,
-                borderColor: '#FFFFFF',
-                hoverOffset: kosong ? 0 : 5
-            }]
-        },
+            type: 'doughnut',
 
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '76%',
+            data: {
+                labels: kosong ? ['Belum ada reservasi'] : [
+                    'Menunggu Konfirmasi',
+                    'Dikonfirmasi',
+                    'Sedang Dikerjakan',
+                    'Selesai',
+                    'Ditolak',
+                    'Dibatalkan'
+                ],
 
-            plugins: {
-                legend: {
-                    display: false
-                },
+                datasets: [{
+                    data: kosong ? [1] : jumlah,
+                    backgroundColor: kosong ? ['#EEE7E2'] : warna,
+                    borderWidth: 3,
+                    borderColor: '#FFFFFF',
+                    hoverOffset: kosong ? 0 : 5
+                }]
+            },
 
-                tooltip: {
-                    enabled: !kosong
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '76%',
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+
+                    tooltip: {
+                        enabled: !kosong
+                    }
                 }
             }
-        }
-    });
+
+        });
+
+    }
 </script>
 
 @endsection

@@ -1,118 +1,232 @@
 @extends('layouts.app')
 
-@section('title', 'Layanan | Dear Nails')
+@section('title', 'Layanan')
 
 @section('content')
 
-<div class="container py-4">
+<div class="{{ $role === 'admin'
+    ? 'container-fluid'
+    : 'container py-4' }} layanan-page">
 
     {{-- Judul halaman --}}
-    <div class="text-center mb-4">
-
-        <h2>Daftar Layanan</h2>
-
-        <p class="text-muted">
-            Temukan layanan nail art pilihanmu.
-        </p>
-
-    </div>
-
-    {{-- Notifikasi --}}
-    @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    {{-- Tombol tambah layanan Admin --}}
     @if($role === 'admin')
 
-        <div class="mb-3">
+        <div class="page-header">
+
+            <div>
+
+                <h1 class="page-title">
+                    Data Layanan
+                </h1>
+
+                <p class="page-description">
+                    Kelola data layanan nail art Dear Nails Studio.
+                </p>
+
+            </div>
 
             <a href="{{ route('layanan.create') }}"
                class="btn btn-primary">
 
-                <i class="bi bi-plus-lg me-1"></i>
+                <i class="bi bi-plus-lg me-2"></i>
                 Tambah Layanan
 
             </a>
 
         </div>
 
+    @else
+
+        <div class="layanan-public-header">
+
+            <p class="layanan-section-label">
+                OUR SERVICES
+            </p>
+
+            <h1 class="page-title">
+                Daftar Layanan
+            </h1>
+
+            <p class="page-description">
+                Temukan layanan nail art sesuai gaya
+                dan kebutuhanmu.
+            </p>
+
+        </div>
+
     @endif
 
-    {{-- Pencarian dan filter --}}
-    <form action="{{ route('layanan.index') }}"
-          method="GET"
-          class="row g-2 mb-3">
+    {{-- Notifikasi --}}
+    @if(session('success'))
 
-        <div class="col-md-6">
+        <div class="alert alert-success alert-dismissible fade show">
 
-            <input type="text"
-                   name="cari"
-                   value="{{ $cari }}"
-                   class="form-control"
-                   placeholder="Cari nama layanan...">
+            <i class="bi bi-check-circle me-2"></i>
 
-        </div>
+            {{ session('success') }}
 
-        <div class="col-md-4">
-
-            <select name="kategori_id" class="form-select">
-
-                <option value="">Semua Kategori</option>
-
-                @foreach($kategori as $k)
-
-                    <option value="{{ $k->id }}"
-                        @selected($kategoriId == $k->id)>
-
-                        {{ $k->nama_kategori }}
-
-                    </option>
-
-                @endforeach
-
-            </select>
-
-        </div>
-
-        <div class="col-md-2">
-
-            <button type="submit"
-                    class="btn btn-dark w-100">
-
-                <i class="bi bi-search me-1"></i>
-                Cari
-
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
             </button>
 
         </div>
 
-        @foreach($errors->all() as $error)
+    @endif
 
-            <div class="text-danger small">
-                {{ $error }}
-            </div>
+    @if(session('error'))
 
-        @endforeach
+        <div class="alert alert-danger alert-dismissible fade show">
 
-    </form>
+            <i class="bi bi-exclamation-circle me-2"></i>
+
+            {{ session('error') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Tutup">
+            </button>
+
+        </div>
+
+    @endif
+
+    {{-- Pencarian dan filter --}}
+    <div class="card layanan-filter-card mb-4">
+
+        <div class="card-body">
+
+            <form action="{{ route('layanan.index') }}"
+                  method="GET"
+                  class="row g-3">
+
+                {{-- Pencarian --}}
+                <div class="{{ $role === 'admin'
+                    ? 'col-lg-4 col-md-6'
+                    : 'col-lg-6 col-md-5' }}">
+
+                    <label for="cari" class="form-label">
+                        Cari Layanan
+                    </label>
+
+                    <input type="text"
+                           id="cari"
+                           name="cari"
+                           value="{{ $cari }}"
+                           class="form-control"
+                           placeholder="Masukkan nama layanan...">
+
+                </div>
+
+                {{-- Kategori --}}
+                <div class="{{ $role === 'admin'
+                    ? 'col-lg-3 col-md-6'
+                    : 'col-lg-4 col-md-4' }}">
+
+                    <label for="kategori_id" class="form-label">
+                        Kategori Layanan
+                    </label>
+
+                    <select id="kategori_id"
+                            name="kategori_id"
+                            class="form-select">
+
+                        <option value="">Semua Kategori</option>
+
+                        @foreach($kategori as $k)
+
+                            <option value="{{ $k->id }}"
+                                @selected($kategoriId == $k->id)>
+
+                                {{ $k->nama_kategori }}
+
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+                {{-- Filter status khusus admin --}}
+                @if($role === 'admin')
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <label for="status" class="form-label">
+                            Status Layanan
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="form-select">
+
+                            <option value=""
+                                @selected($status === null)>
+
+                                Semua Status
+
+                            </option>
+
+                            <option value="1"
+                                @selected((string) $status === '1')>
+
+                                Aktif
+
+                            </option>
+
+                            <option value="0"
+                                @selected((string) $status === '0')>
+
+                                Nonaktif
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                @endif
+
+                {{-- Tombol filter --}}
+                <div class="{{ $role === 'admin'
+                    ? 'col-lg-2 col-md-6'
+                    : 'col-lg-2 col-md-3' }} d-flex align-items-end">
+
+                    <button type="submit"
+                            class="btn btn-primary layanan-search-btn w-100">
+
+                        <i class="bi bi-search me-1"></i>
+                        Cari
+
+                    </button>
+
+                </div>
+
+                @foreach($errors->all() as $error)
+
+                    <div class="col-12 text-danger small">
+                        {{ $error }}
+                    </div>
+
+                @endforeach
+
+            </form>
+
+        </div>
+
+    </div>
 
     {{-- Filter kategori --}}
-    <div class="d-flex flex-wrap gap-2 mb-4">
+    <div class="layanan-category-filter">
 
         <a href="{{ route('layanan.index', [
-                    'cari' => $cari
-                ]) }}"
-           class="btn btn-sm {{ !$kategoriId
-               ? 'btn-dark' : 'btn-outline-dark' }}">
+                'cari' => $cari,
+                'status' => $status
+            ]) }}"
+           class="layanan-category-link {{ !$kategoriId ? 'active' : '' }}">
 
             Semua
 
@@ -121,11 +235,12 @@
         @foreach($kategori as $k)
 
             <a href="{{ route('layanan.index', [
-                'kategori_id' => $k->id,
-                'cari' => $cari
-            ]) }}"
-               class="btn btn-sm {{ $kategoriId == $k->id
-                   ? 'btn-dark' : 'btn-outline-dark' }}">
+                    'kategori_id' => $k->id,
+                    'cari' => $cari,
+                    'status' => $status
+                ]) }}"
+               class="layanan-category-link
+                      {{ $kategoriId == $k->id ? 'active' : '' }}">
 
                 {{ $k->nama_kategori }}
 
@@ -140,75 +255,46 @@
 
         @forelse($data as $item)
 
-            <div class="col-12 col-sm-6 col-lg-3">
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
 
-                <div class="card h-100 shadow-sm overflow-hidden">
+                <div class="card layanan-card h-100">
 
                     {{-- Gambar layanan --}}
-                    @if($item->gambar)
+                    <div class="layanan-image-wrapper">
 
-                        <img src="{{ asset('storage/' . $item->gambar) }}"
-                             class="card-img-top service-image"
-                             alt="{{ $item->nama_layanan }}"
-                             loading="lazy">
+                        @if($item->gambar)
 
-                    @else
+                            <img src="{{ asset('storage/' . $item->gambar) }}"
+                                 class="layanan-image"
+                                 alt="{{ $item->nama_layanan }}"
+                                 loading="lazy">
 
-                        <div class="service-image bg-light
-                                    d-flex flex-column
-                                    align-items-center
-                                    justify-content-center">
+                        @else
 
-                            <i class="bi bi-image fs-2 text-muted mb-2"></i>
+                            <div class="layanan-image-placeholder">
 
-                            <span class="text-muted small">
-                                Belum ada gambar
-                            </span>
+                                <i class="bi bi-image"></i>
 
-                        </div>
+                                <span>Belum ada gambar</span>
 
-                    @endif
+                            </div>
 
-                    {{-- Informasi layanan --}}
-                    <div class="card-body p-3">
+                        @endif
 
-                        <small class="text-muted">
-                            {{ $item->kategori->nama_kategori }}
-                        </small>
-
-                        <h5 class="card-title mt-2 mb-2">
-                            {{ $item->nama_layanan }}
-                        </h5>
-
-                        <p class="fw-bold text-primary mb-2">
-
-                            Rp{{ number_format(
-                                $item->harga, 0, ',', '.'
-                            ) }}
-
-                        </p>
-
-                        <p class="text-muted small mb-0">
-
-                            <i class="bi bi-clock me-1"></i>
-                            {{ $item->durasi }} menit
-
-                        </p>
-
-                        {{-- Status layanan untuk Admin --}}
+                        {{-- Status layanan --}}
                         @if($role === 'admin')
 
-                            <div class="mt-3">
+                            <div class="layanan-status">
 
                                 @if($item->status_aktif)
 
-                                    <span class="badge bg-success">
+                                    <span class="badge badge-soft-success">
                                         Aktif
                                     </span>
 
                                 @else
 
-                                    <span class="badge bg-secondary">
+                                    <span class="badge badge-soft-secondary">
                                         Nonaktif
                                     </span>
 
@@ -220,88 +306,130 @@
 
                     </div>
 
+                    {{-- Informasi layanan --}}
+                    <div class="card-body layanan-card-body">
+
+                        <p class="layanan-category">
+                            {{ $item->kategori->nama_kategori }}
+                        </p>
+
+                        <h5 class="layanan-name">
+                            {{ $item->nama_layanan }}
+                        </h5>
+
+                        <p class="layanan-price">
+
+                            Rp{{ number_format(
+                                $item->harga, 0, ',', '.'
+                            ) }}
+
+                        </p>
+
+                        <p class="layanan-duration">
+
+                            <i class="bi bi-clock me-1"></i>
+
+                            {{ $item->durasi }} menit
+
+                        </p>
+
+                    </div>
+
                     {{-- Tombol aksi --}}
-                    <div class="card-footer bg-white p-3">
+                    <div class="card-footer layanan-card-footer">
 
-                        <a href="{{ route('layanan.show', $item->id) }}"
-                           class="btn btn-outline-primary btn-sm w-100">
-
-                            Lihat Detail
-
-                        </a>
-
-                        {{-- Aksi Customer --}}
-                        @if($role === 'customer')
-
-                            @if(in_array($item->kategori->kode_kategori, [
-                                'press_on',
-                                'kuku_asli'
-                            ]))
-
-                                <a href="{{ route('reservasi.create', [
-                                    'layanan_id' => $item->id
-                                ]) }}"
-                                   class="btn btn-primary btn-sm w-100 mt-2">
-
-                                    Pesan Sekarang
-
-                                </a>
-
-                            @else
-
-                                <a href="{{ route('reservasi.create') }}"
-                                   class="btn btn-outline-primary btn-sm w-100 mt-2">
-
-                                    Pilih dalam Reservasi
-
-                                </a>
-
-                            @endif
-
-                        {{-- Aksi Guest --}}
-                        @elseif(!$role && auth()->guest())
-
-                            <a href="{{ route('login') }}"
-                               class="btn btn-primary btn-sm w-100 mt-2">
-
-                                Masuk untuk Reservasi
-
-                            </a>
-
-                        @endif
-
-                        {{-- Aksi Admin --}}
+                        {{-- Aksi admin --}}
                         @if($role === 'admin')
 
-                            <div class="d-flex gap-2 mt-2">
+                            <div class="layanan-admin-actions">
+
+                                <a href="{{ route('layanan.show', $item->id) }}"
+                                   class="btn btn-outline-primary btn-action"
+                                   title="Detail Layanan"
+                                   aria-label="Detail Layanan">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
 
                                 <a href="{{ route('layanan.edit', $item->id) }}"
-                                   class="btn btn-warning btn-sm flex-fill">
+                                   class="btn btn-outline-warning btn-action"
+                                   title="Edit Layanan"
+                                   aria-label="Edit Layanan">
 
-                                    <i class="bi bi-pencil-square me-1"></i>
-                                    Edit
+                                    <i class="bi bi-pencil-square"></i>
 
                                 </a>
 
                                 <form action="{{ route('layanan.destroy', $item->id) }}"
                                       method="POST"
-                                      class="flex-fill"
                                       onsubmit="return confirm('Yakin hapus layanan ini?')">
 
                                     @csrf
                                     @method('DELETE')
 
                                     <button type="submit"
-                                            class="btn btn-danger btn-sm w-100">
+                                            class="btn btn-outline-danger btn-action"
+                                            title="Hapus Layanan"
+                                            aria-label="Hapus Layanan">
 
-                                        <i class="bi bi-trash me-1"></i>
-                                        Hapus
+                                        <i class="bi bi-trash"></i>
 
                                     </button>
 
                                 </form>
 
                             </div>
+
+                        @else
+
+                            {{-- Detail layanan --}}
+                            <a href="{{ route('layanan.show', $item->id) }}"
+                               class="btn btn-outline-primary btn-sm w-100">
+
+                                Lihat Detail
+
+                            </a>
+
+                            {{-- Aksi customer --}}
+                            @if($role === 'customer')
+
+                                @if(in_array($item->kategori->kode_kategori, [
+                                    'press_on',
+                                    'kuku_asli'
+                                ]))
+
+                                    <a href="{{ route('reservasi.create', [
+                                            'layanan_id' => $item->id
+                                        ]) }}"
+                                       class="btn btn-primary btn-sm w-100 mt-2">
+
+                                        Pesan Sekarang
+
+                                    </a>
+
+                                @else
+
+                                    <a href="{{ route('reservasi.create') }}"
+                                       class="btn btn-primary btn-sm w-100 mt-2">
+
+                                        Pilih dalam Reservasi
+
+                                    </a>
+
+                                @endif
+
+                            {{-- Aksi guest --}}
+                            @elseif(!$role && auth()->guest())
+
+                                <a href="{{ route('login') }}"
+                                   class="btn btn-primary btn-sm w-100 mt-2">
+
+                                    Masuk untuk Reservasi
+
+                                </a>
+
+                            @endif
 
                         @endif
 
@@ -317,20 +445,20 @@
 
                 <div class="card">
 
-                    <div class="card-body text-center py-5">
+                    <div class="empty-state">
 
-                        <i class="bi bi-search fs-2 text-muted"></i>
+                        <i class="bi bi-search empty-state-icon"></i>
 
-                        <h5 class="mt-3">
+                        <h5>
                             Layanan Tidak Ditemukan
                         </h5>
 
-                        <p class="text-muted mb-3">
-                            Coba gunakan kata kunci atau kategori lainnya.
+                        <p class="mb-3">
+                            Coba gunakan kata kunci atau filter lainnya.
                         </p>
 
                         <a href="{{ route('layanan.index') }}"
-                           class="btn btn-secondary btn-sm">
+                           class="btn btn-outline-primary btn-sm">
 
                             Tampilkan Semua Layanan
 

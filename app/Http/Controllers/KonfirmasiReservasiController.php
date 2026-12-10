@@ -29,36 +29,46 @@ class KonfirmasiReservasiController extends Controller
 
             // Memeriksa status reservasi
             if ($reservasi->status !== 'pending') {
+
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Reservasi sudah diproses.'
+                    'reservasi' =>
+                        'Reservasi sudah diproses.',
                 ]);
+
             }
 
-            // Memastikan DP sudah diverifikasi Admin
-            $dpTerverifikasi = $reservasi->pembayaran()
-                ->where('jenis_pembayaran', 'dp')
-                ->where('status', 'terverifikasi')
-                ->exists();
-
+            // Memastikan data nailist dan jadwal sesuai
             if (
-                !$dpTerverifikasi ||
-                $reservasi->status_pembayaran !== 'dp_terbayar'
+                $reservasi->nailist_id != $nailist->id ||
+                $reservasi->jadwal_id != $jadwal->id ||
+                $jadwal->nailist_id != $nailist->id
             ) {
+
                 throw ValidationException::withMessages([
-                    'pembayaran' => 'Reservasi belum dapat dikonfirmasi karena DP belum diverifikasi Admin.'
+                    'reservasi' =>
+                        'Data nailist dan jadwal reservasi tidak sesuai.',
                 ]);
+
             }
 
-            // Memeriksa ketersediaan Nailist dan jadwal
+            // Memeriksa pengajuan pembatalan
+            $this->periksaPembatalan($reservasi);
+
+            // Memastikan DP sudah diverifikasi
+            $this->periksaDp($reservasi);
+
+            // Memeriksa ketersediaan nailist dan jadwal
             if (
                 !$nailist->status_aktif ||
-                $jadwal->nailist_id != $nailist->id ||
                 $jadwal->status !== 'tersedia' ||
                 $jadwal->mulai->lte(now())
             ) {
+
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Jadwal Nailist tidak tersedia.'
+                    'reservasi' =>
+                        'Jadwal Nailist tidak tersedia.',
                 ]);
+
             }
 
             // Memeriksa kecukupan durasi
@@ -67,47 +77,59 @@ class KonfirmasiReservasiController extends Controller
                     ->addMinutes($reservasi->total_durasi)
                     ->gt($jadwal->selesai)
             ) {
+
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Durasi layanan melebihi waktu jadwal.'
+                    'reservasi' =>
+                        'Durasi layanan melebihi waktu jadwal.',
                 ]);
+
             }
 
             // Memeriksa bentrok rentang waktu
             $bentrok = Reservasi::where(
-                    'nailist_id', $nailist->id
+                    'nailist_id',
+                    $nailist->id
                 )
                 ->where('id', '!=', $reservasi->id)
                 ->whereIn('status', [
                     'confirmed',
                     'in_progress',
-                    'completed'
+                    'completed',
                 ])
                 ->whereHas('jadwal', function ($query) use ($jadwal) {
+
                     $query->where('mulai', '<', $jadwal->selesai)
                         ->where('selesai', '>', $jadwal->mulai);
+
                 })
                 ->exists();
 
             if ($bentrok) {
+
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Jadwal bentrok dengan reservasi lain.'
+                    'reservasi' =>
+                        'Jadwal bentrok dengan reservasi lain.',
                 ]);
+
             }
+
+            $waktu = now();
 
             // Memperbarui status reservasi
             $reservasi->update([
                 'status' => 'confirmed',
                 'dikonfirmasi_oleh' => $request->user()->id,
-                'waktu_konfirmasi' => now(),
+                'waktu_konfirmasi' => $waktu,
                 'alasan_penolakan' => null,
                 'status_diubah_oleh' => $request->user()->id,
-                'waktu_perubahan_status' => now(),
+                'waktu_perubahan_status' => $waktu,
             ]);
 
             // Memperbarui status jadwal
             $jadwal->update([
                 'status' => 'dipesan',
             ]);
+
         });
 
         return back()->with(
@@ -121,9 +143,13 @@ class KonfirmasiReservasiController extends Controller
     {
         $data = $request->validate([
             'alasan_penolakan' => 'required|string|min:5|max:500',
+
         ], [
             'alasan_penolakan.required' =>
                 'Alasan penolakan wajib diisi.',
+
+            'alasan_penolakan.string' =>
+                'Alasan penolakan harus berupa teks.',
 
             'alasan_penolakan.min' =>
                 'Alasan penolakan minimal 5 karakter.',
@@ -137,21 +163,31 @@ class KonfirmasiReservasiController extends Controller
             $reservasi = Reservasi::lockForUpdate()
                 ->findOrFail($id);
 
+            // Memastikan reservasi belum diproses
             if ($reservasi->status !== 'pending') {
+
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Reservasi sudah diproses.'
+                    'reservasi' =>
+                        'Reservasi sudah diproses.',
                 ]);
+
             }
+
+            // Memeriksa pengajuan pembatalan
+            $this->periksaPembatalan($reservasi);
+
+            $waktu = now();
 
             // Memperbarui status penolakan
             $reservasi->update([
                 'status' => 'rejected',
                 'dikonfirmasi_oleh' => $request->user()->id,
-                'waktu_konfirmasi' => now(),
+                'waktu_konfirmasi' => $waktu,
                 'alasan_penolakan' => $data['alasan_penolakan'],
                 'status_diubah_oleh' => $request->user()->id,
-                'waktu_perubahan_status' => now(),
+                'waktu_perubahan_status' => $waktu,
             ]);
+
         });
 
         return back()->with(
@@ -165,29 +201,47 @@ class KonfirmasiReservasiController extends Controller
     {
         DB::transaction(function () use ($request, $id) {
 
+            $data = Reservasi::findOrFail($id);
+
+            $nailist = Nailist::lockForUpdate()
+                ->findOrFail($data->nailist_id);
+
+            $jadwal = JadwalNailist::lockForUpdate()
+                ->findOrFail($data->jadwal_id);
+
             $reservasi = Reservasi::lockForUpdate()
                 ->findOrFail($id);
 
             // Memastikan reservasi sudah dikonfirmasi
             if ($reservasi->status !== 'confirmed') {
+
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Reservasi belum dikonfirmasi.'
+                    'reservasi' =>
+                        'Reservasi belum dikonfirmasi.',
                 ]);
+
             }
 
-            // Memastikan DP sudah diverifikasi Admin
-            $dpTerverifikasi = $reservasi->pembayaran()
-                ->where('jenis_pembayaran', 'dp')
-                ->where('status', 'terverifikasi')
-                ->exists();
+            // Memeriksa pengajuan pembatalan
+            $this->periksaPembatalan($reservasi);
 
+            // Memastikan DP sudah diverifikasi
+            $this->periksaDp($reservasi);
+
+            // Memeriksa kesesuaian nailist dan jadwal
             if (
-                !$dpTerverifikasi ||
-                $reservasi->status_pembayaran !== 'dp_terbayar'
+                $reservasi->nailist_id != $nailist->id ||
+                $reservasi->jadwal_id != $jadwal->id ||
+                $jadwal->nailist_id != $nailist->id ||
+                !$nailist->status_aktif ||
+                $jadwal->status !== 'dipesan'
             ) {
+
                 throw ValidationException::withMessages([
-                    'pembayaran' => 'Pengerjaan belum dapat dimulai karena DP belum dibayar atau belum diverifikasi Admin.'
+                    'jadwal' =>
+                        'Nailist atau jadwal reservasi tidak sesuai.',
                 ]);
+
             }
 
             // Memperbarui status pengerjaan
@@ -196,6 +250,7 @@ class KonfirmasiReservasiController extends Controller
                 'status_diubah_oleh' => $request->user()->id,
                 'waktu_perubahan_status' => now(),
             ]);
+
         });
 
         return back()->with(
@@ -214,9 +269,12 @@ class KonfirmasiReservasiController extends Controller
 
             // Memastikan reservasi sedang dikerjakan
             if ($reservasi->status !== 'in_progress') {
+
                 throw ValidationException::withMessages([
-                    'reservasi' => 'Reservasi belum dalam pengerjaan.'
+                    'reservasi' =>
+                        'Reservasi belum dalam pengerjaan.',
                 ]);
+
             }
 
             // Memperbarui status pengerjaan
@@ -225,11 +283,52 @@ class KonfirmasiReservasiController extends Controller
                 'status_diubah_oleh' => $request->user()->id,
                 'waktu_perubahan_status' => now(),
             ]);
+
         });
 
         return back()->with(
             'success',
             'Pengerjaan reservasi berhasil diselesaikan.'
         );
+    }
+
+    // Memeriksa pembayaran DP
+    private function periksaDp(Reservasi $reservasi): void
+    {
+        $dpTerverifikasi = $reservasi->pembayaran()
+            ->where('jenis_pembayaran', 'dp')
+            ->where('status', 'terverifikasi')
+            ->exists();
+
+        if (
+            !$dpTerverifikasi ||
+            $reservasi->status_pembayaran !== 'dp_terbayar'
+        ) {
+
+            throw ValidationException::withMessages([
+                'pembayaran' =>
+                    'Reservasi belum dapat diproses karena DP belum diverifikasi Admin.',
+            ]);
+
+        }
+    }
+
+    // Memeriksa pengajuan pembatalan
+    private function periksaPembatalan(
+        Reservasi $reservasi
+    ): void {
+
+        $adaPengajuan = $reservasi->pembatalan()
+            ->where('status', 'pending')
+            ->exists();
+
+        if ($adaPengajuan) {
+
+            throw ValidationException::withMessages([
+                'pembatalan' =>
+                    'Reservasi memiliki pengajuan pembatalan yang belum diproses. Selesaikan pengajuan pembatalan terlebih dahulu.',
+            ]);
+
+        }
     }
 }

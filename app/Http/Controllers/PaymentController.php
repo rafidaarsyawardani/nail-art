@@ -363,53 +363,111 @@ class PaymentController extends Controller
     }
 
     // Menampilkan riwayat pembayaran Customer
-    public function riwayat()
+    public function riwayat(Request $request)
     {
+        $filter = $request->validate([
+            'jenis' => 'nullable|in:dp,pelunasan',
+            'status' => 'nullable|in:menunggu,terverifikasi',
+        ]);
+
+        $jenis = $filter['jenis'] ?? null;
+        $status = $filter['status'] ?? null;
+
         $pembayaran = Pembayaran::with('reservasi')
             ->where('user_id', Auth::id())
+            ->when($jenis !== null, function ($query) use ($jenis) {
+                $query->where('jenis_pembayaran', $jenis);
+            })
+            ->when($status !== null, function ($query) use ($status) {
+                $query->where('status', $status);
+            })
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         return view('pembayaran.riwayat', [
             'pembayaran' => $pembayaran,
+            'jenis' => $jenis,
+            'status' => $status,
         ]);
     }
 
     // Menampilkan halaman pembayaran Admin
-    public function index()
+    public function index(Request $request)
     {
+        $filter = $request->validate([
+            'cari' => 'nullable|string|max:100',
+        ]);
+
+        $cari = $filter['cari'] ?? null;
+
         // Pengajuan DP yang menunggu verifikasi
         $pengajuanDp = Pembayaran::with([
-            'user',
-            'reservasi',
-        ])
+                'user',
+                'reservasi',
+            ])
             ->where('jenis_pembayaran', 'dp')
             ->where('status', 'menunggu')
             ->whereHas('reservasi', function ($query) {
                 $query->whereIn('status', [
                     'pending',
-                    'confirmed'
+                    'confirmed',
                 ]);
             })
+            ->when($cari !== null, function ($query) use ($cari) {
+
+                $query->where(function ($q) use ($cari) {
+
+                    $q->whereHas('user', function ($user) use ($cari) {
+                        $user->where('name', 'ilike', '%' . $cari . '%');
+                    });
+
+                    if (ctype_digit($cari)) {
+                        $q->orWhere('reservasi_id', $cari);
+                    }
+
+                });
+
+            })
             ->latest()
-            ->get();
+            ->paginate(10, ['*'], 'dp_page')
+            ->withQueryString();
 
         // Reservasi selesai yang belum lunas
         $reservasiBelumLunas = Reservasi::with([
-            'user',
-            'pembayaran',
-        ])
+                'user',
+                'pembayaran',
+            ])
             ->where('status', 'completed')
             ->where('status_pembayaran', '!=', 'lunas')
+            ->whereColumn('total_harga', '>', 'total_dibayar')
             ->whereHas('pembayaran', function ($query) {
                 $query->where('jenis_pembayaran', 'dp')
                     ->where('status', 'terverifikasi');
             })
-            ->get();
+            ->when($cari !== null, function ($query) use ($cari) {
+
+                $query->where(function ($q) use ($cari) {
+
+                    $q->whereHas('user', function ($user) use ($cari) {
+                        $user->where('name', 'ilike', '%' . $cari . '%');
+                    });
+
+                    if (ctype_digit($cari)) {
+                        $q->orWhere('id', $cari);
+                    }
+
+                });
+
+            })
+            ->latest()
+            ->paginate(10, ['*'], 'pelunasan_page')
+            ->withQueryString();
 
         return view('pembayaran.index', [
             'pengajuanDp' => $pengajuanDp,
             'reservasiBelumLunas' => $reservasiBelumLunas,
+            'cari' => $cari,
         ]);
     }
 }

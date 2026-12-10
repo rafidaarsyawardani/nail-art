@@ -1,0 +1,244 @@
+/* Cancellation Management */
+
+.pembatalan-alasan {
+    min-width: 180px;
+    max-width: 280px;
+
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+
+    overflow-wrap: anywhere;
+}
+
+/* Cancellation Page */
+
+.pembatalan-page {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.pembatalan-header {
+    text-align: center;
+    padding: 8px 0;
+    margin-bottom: 24px;
+}
+
+.pembatalan-header .page-title {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.pembatalan-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.pembatalan-card .card-header {
+    padding: 18px 24px;
+
+    background-color: var(--white);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.pembatalan-card .card-header h5 {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.pembatalan-card .card-body {
+    padding: 24px;
+}
+
+/* Reservation Summary */
+
+.pembatalan-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.pembatalan-summary-row:first-child {
+    padding-top: 0;
+}
+
+.pembatalan-summary-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.pembatalan-summary-row > span:not(.badge) {
+    color: var(--muted);
+}
+
+.pembatalan-summary-row strong {
+    font-weight: 600;
+    color: var(--dark);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Cancellation Notice */
+
+.pembatalan-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    padding: 18px 20px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.pembatalan-notice-icon {
+    flex-shrink: 0;
+    font-size: 24px;
+    color: var(--primary-dark);
+    line-height: 1.4;
+}
+
+.pembatalan-notice h6 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 6px;
+}
+
+.pembatalan-notice p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+/* Cancellation Form */
+
+.pembatalan-card textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.pembatalan-card .master-form-actions .btn {
+    min-height: 44px;
+}
+
+/* Responsive Tablet */
+
+@media (max-width: 991.98px) {
+
+    .pembatalan-header .page-title {
+        font-size: 32px;
+    }
+
+}
+
+/* Responsive Mobile */
+
+@media (max-width: 767.98px) {
+
+    .pembatalan-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .pembatalan-header {
+        margin-bottom: 20px;
+    }
+
+    .pembatalan-header .page-title {
+        font-size: 28px;
+    }
+
+    .pembatalan-card .card-header,
+    .pembatalan-card .card-body {
+        padding: 16px;
+    }
+
+    .pembatalan-notice {
+        padding: 16px;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    .pembatalan-summary-row {
+        font-size: 12px;
+        gap: 8px;
+    }
+
+    .pembatalan-card .master-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pembatalan-card .master-form-actions .btn {
+        width: 100%;
+    }
+
+}
+
+/* Cancellation Detail */
+
+.pembatalan-reason-box {
+    padding: 18px 20px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.pembatalan-reason-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+
+    margin-bottom: 10px;
+}
+
+.pembatalan-reason-title i {
+    color: var(--primary-dark);
+}
+
+.pembatalan-reason-text {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    margin-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+
+    .pembatalan-reason-box {
+        padding: 14px;
+    }
+
+    .pembatalan-reason-text {
+        font-size: 13px;
+    }
+
+    .pembatalan-card .master-form-actions form {
+        width: 100%;
+    }
+
+}

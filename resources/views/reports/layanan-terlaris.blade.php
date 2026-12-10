@@ -1,26 +1,182 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Nail Art Studio')
+@section('title', 'Laporan Penjualan')
 
 @section('content')
-<div class="container-fluid px-3 px-md-4">
 
-    {{-- Judul laporan --}}
-    <div class="mb-4">
+@php
+    $statusReservasi = [
+        'pending' => 'Menunggu Konfirmasi',
+        'confirmed' => 'Dikonfirmasi',
+        'in_progress' => 'Sedang Dikerjakan',
+        'completed' => 'Selesai',
+        'rejected' => 'Ditolak',
+        'cancelled' => 'Dibatalkan',
+    ];
 
-        <h2 class="fw-bold">
-            Laporan Nail Art Studio
-        </h2>
+    $warnaReservasi = [
+        'pending' => 'badge-soft-warning',
+        'confirmed' => 'dashboard-badge-confirmed',
+        'in_progress' => 'badge-soft-info',
+        'completed' => 'badge-soft-success',
+        'rejected' => 'badge-soft-danger',
+        'cancelled' => 'badge-soft-secondary',
+    ];
 
-        <p class="text-muted mb-0">
-            Ringkasan reservasi, pembayaran, pembatalan,
-            dan konsultasi Nail Art Studio.
-        </p>
+    $statusPembayaran = [
+        'belum_bayar' => 'Belum Bayar',
+        'dp_terbayar' => 'DP Terbayar',
+        'lunas' => 'Lunas',
+    ];
+
+    $warnaPembayaran = [
+        'belum_bayar' => 'badge-soft-warning',
+        'dp_terbayar' => 'badge-soft-info',
+        'lunas' => 'badge-soft-success',
+    ];
+
+    $daftarRingkasan = [
+        [
+            'ikon' => 'bi-calendar-check',
+            'label' => 'Total Reservasi',
+            'nilai' => number_format(
+                $ringkasan->total_reservasi ?? 0, 0, ',', '.'
+            ),
+            'keterangan' => 'Seluruh status reservasi',
+        ],
+        [
+            'ikon' => 'bi-receipt',
+            'label' => 'Nilai Reservasi',
+            'nilai' => 'Rp' . number_format(
+                $ringkasan->total_nilai_transaksi ?? 0, 0, ',', '.'
+            ),
+            'keterangan' => 'Tidak termasuk penolakan dan pembatalan',
+        ],
+        [
+            'ikon' => 'bi-wallet2',
+            'label' => 'Pembayaran Terverifikasi',
+            'nilai' => 'Rp' . number_format(
+                $ringkasan->total_dibayar ?? 0, 0, ',', '.'
+            ),
+            'keterangan' => 'DP dan pelunasan terverifikasi',
+        ],
+        [
+            'ikon' => 'bi-check-circle',
+            'label' => 'Reservasi Selesai',
+            'nilai' => number_format(
+                $ringkasan->total_selesai ?? 0, 0, ',', '.'
+            ),
+            'keterangan' => 'Reservasi berstatus selesai',
+        ],
+        [
+            'ikon' => 'bi-calendar-x',
+            'label' => 'Pembatalan Disetujui',
+            'nilai' => number_format(
+                $totalPembatalan, 0, ',', '.'
+            ),
+            'keterangan' => 'Disetujui dalam periode laporan',
+        ],
+        [
+            'ikon' => 'bi-chat-dots',
+            'label' => 'Total Konsultasi',
+            'nilai' => number_format(
+                $totalKonsultasi, 0, ',', '.'
+            ),
+            'keterangan' => 'Konsultasi yang diajukan customer',
+        ],
+    ];
+
+    $jumlahTerbanyak = max(
+        1,
+        (int) $layananTerlaris->max('total_terjual')
+    );
+
+    $dataReservasi = $grafik->pluck(
+        'total_pendapatan',
+        'tanggal'
+    );
+
+    $dataPembayaran = $grafikPembayaran->pluck(
+        'total_pembayaran',
+        'tanggal'
+    );
+
+    $tanggalGrafik = $dataReservasi->keys()
+        ->merge($dataPembayaran->keys())
+        ->unique()
+        ->sort()
+        ->values();
+
+    $labelGrafik = $tanggalGrafik->map(function ($tanggal) {
+        return \Illuminate\Support\Carbon::parse($tanggal)
+            ->format('d/m/Y');
+    });
+
+    $nilaiGrafikReservasi = $tanggalGrafik->map(
+        fn ($tanggal) => (float) $dataReservasi->get($tanggal, 0)
+    );
+
+    $nilaiGrafikPembayaran = $tanggalGrafik->map(
+        fn ($tanggal) => (float) $dataPembayaran->get($tanggal, 0)
+    );
+@endphp
+
+<div class="container-fluid report-page">
+
+    {{-- Judul halaman --}}
+    <div class="page-header">
+
+        <div>
+
+            <h1 class="page-title">
+                Laporan Penjualan
+            </h1>
+
+            <p class="page-description">
+                Pantau transaksi, pembayaran, dan performa layanan Dear Nails.
+            </p>
+
+        </div>
 
     </div>
 
+    {{-- Validasi --}}
+    @if($errors->any())
+
+        <div class="alert alert-danger">
+
+            <div class="fw-semibold mb-2">
+                Periksa kembali periode laporan.
+            </div>
+
+            <ul class="mb-0">
+
+                @foreach($errors->all() as $error)
+
+                    <li>{{ $error }}</li>
+
+                @endforeach
+
+            </ul>
+
+        </div>
+
+    @endif
+
     {{-- Filter periode --}}
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card report-card mb-4">
+
+        <div class="card-header">
+
+            <h5 class="fw-semibold mb-1">
+                Periode Laporan
+            </h5>
+
+            <p class="text-muted small mb-0">
+                Tentukan rentang tanggal laporan yang ingin ditampilkan.
+            </p>
+
+        </div>
 
         <div class="card-body">
 
@@ -29,10 +185,10 @@
 
                 <div class="row g-3 align-items-end">
 
-                    <div class="col-md-4">
+                    {{-- Tanggal awal --}}
+                    <div class="col-lg-4 col-md-6">
 
-                        <label for="tanggal_mulai"
-                               class="form-label fw-semibold">
+                        <label for="tanggal_mulai" class="form-label">
                             Tanggal Awal
                         </label>
 
@@ -40,20 +196,23 @@
                                name="tanggal_mulai"
                                id="tanggal_mulai"
                                class="form-control @error('tanggal_mulai') is-invalid @enderror"
-                               value="{{ old('tanggal_mulai', $tanggalMulai) }}">
+                               value="{{ old('tanggal_mulai', $tanggalMulai) }}"
+                               required>
 
                         @error('tanggal_mulai')
+
                             <div class="invalid-feedback">
                                 {{ $message }}
                             </div>
+
                         @enderror
 
                     </div>
 
-                    <div class="col-md-4">
+                    {{-- Tanggal akhir --}}
+                    <div class="col-lg-4 col-md-6">
 
-                        <label for="tanggal_akhir"
-                               class="form-label fw-semibold">
+                        <label for="tanggal_akhir" class="form-label">
                             Tanggal Akhir
                         </label>
 
@@ -61,31 +220,38 @@
                                name="tanggal_akhir"
                                id="tanggal_akhir"
                                class="form-control @error('tanggal_akhir') is-invalid @enderror"
-                               value="{{ old('tanggal_akhir', $tanggalAkhir) }}">
+                               value="{{ old('tanggal_akhir', $tanggalAkhir) }}"
+                               required>
 
                         @error('tanggal_akhir')
+
                             <div class="invalid-feedback">
                                 {{ $message }}
                             </div>
+
                         @enderror
 
                     </div>
 
-                    <div class="col-md-4">
+                    {{-- Tombol filter --}}
+                    <div class="col-lg-4">
 
-                        <div class="d-flex flex-wrap gap-2">
+                        <div class="d-flex gap-2">
 
                             <button type="submit"
-                                    class="btn btn-dark">
+                                    class="btn btn-primary flex-fill">
 
-                                <i class="bi bi-funnel"></i>
-                                Terapkan Filter
+                                <i class="bi bi-funnel me-1"></i>
+                                Tampilkan
 
                             </button>
 
                             <a href="{{ route('reports.layanan-terlaris') }}"
-                               class="btn btn-outline-secondary">
+                               class="btn btn-outline-secondary flex-fill">
+
+                                <i class="bi bi-arrow-clockwise me-1"></i>
                                 Reset
+
                             </a>
 
                         </div>
@@ -96,17 +262,164 @@
 
             </form>
 
-            @if($errors->any())
+        </div>
 
-                <div class="alert alert-danger mt-3 mb-0">
+    </div>
 
-                    <ul class="mb-0">
+    {{-- Informasi periode --}}
+    <div class="report-period mb-4">
 
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
+        <div class="report-period-icon">
 
-                    </ul>
+            <i class="bi bi-calendar-range"></i>
+
+        </div>
+
+        <div>
+
+            <div class="report-period-label">
+                Periode Laporan Aktif
+            </div>
+
+            <div class="report-period-value">
+
+                {{ \Illuminate\Support\Carbon::parse(
+                    $tanggalMulai
+                )->format('d/m/Y') }}
+
+                -
+
+                {{ \Illuminate\Support\Carbon::parse(
+                    $tanggalAkhir
+                )->format('d/m/Y') }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {{-- Ringkasan laporan --}}
+    <div class="row g-3 mb-4">
+
+        @foreach($daftarRingkasan as $item)
+
+            <div class="col-12 col-sm-6 col-xl-4">
+
+                <div class="card report-stat-card h-100">
+
+                    <div class="card-body report-stat-body">
+
+                        <div class="report-stat-icon">
+
+                            <i class="bi {{ $item['ikon'] }}"></i>
+
+                        </div>
+
+                        <div class="report-stat-value">
+
+                            {{ $item['nilai'] }}
+
+                        </div>
+
+                        <div class="report-stat-label">
+
+                            {{ $item['label'] }}
+
+                        </div>
+
+                        <div class="report-stat-description">
+
+                            {{ $item['keterangan'] }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        @endforeach
+
+    </div>
+
+    {{-- Keterangan laporan --}}
+    <div class="report-notice mb-4">
+
+        <div class="report-notice-icon">
+
+            <i class="bi bi-info-circle"></i>
+
+        </div>
+
+        <div>
+
+            <h6>Informasi Perhitungan Laporan</h6>
+
+            <p>
+
+                Nilai reservasi dihitung berdasarkan tanggal
+                pemesanan, sedangkan pembayaran terverifikasi
+                dihitung berdasarkan tanggal verifikasi admin.
+
+                Nilai pembayaran belum dikurangi pengembalian dana.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    {{-- Grafik transaksi harian --}}
+    <div class="card report-card mb-4">
+
+        <div class="card-header">
+
+            <h5 class="fw-semibold mb-1">
+                Grafik Transaksi Harian
+            </h5>
+
+            <p class="text-muted small mb-0">
+                Perbandingan nilai reservasi dan pembayaran
+                terverifikasi berdasarkan tanggal.
+            </p>
+
+        </div>
+
+        <div class="card-body">
+
+            @if($tanggalGrafik->isNotEmpty())
+
+                <div class="report-chart-wrapper">
+
+                    <canvas id="grafikTransaksi"
+                            role="img"
+                            aria-label="Grafik nilai reservasi dan pembayaran harian">
+                    </canvas>
+
+                </div>
+
+                <p id="grafik-error"
+                   class="text-muted text-center mb-0 mt-3"
+                   hidden>
+
+                    Grafik tidak dapat ditampilkan.
+
+                </p>
+
+            @else
+
+                <div class="empty-state">
+
+                    <i class="bi bi-bar-chart empty-state-icon"></i>
+
+                    <h5>Belum Ada Data Transaksi</h5>
+
+                    <p class="mb-0">
+                        Belum ada nilai reservasi atau pembayaran
+                        terverifikasi pada periode ini.
+                    </p>
 
                 </div>
 
@@ -116,286 +429,25 @@
 
     </div>
 
-    {{-- Informasi periode --}}
-    <div class="mb-4">
+    {{-- Lima layanan terlaris --}}
+    <div class="card report-card mb-4">
 
-        <span class="text-muted">
+        <div class="card-header">
 
-            <i class="bi bi-calendar-range"></i>
-
-            Periode:
-
-            <strong>
-                {{ date('d-m-Y', strtotime($tanggalMulai)) }}
-                sampai
-                {{ date('d-m-Y', strtotime($tanggalAkhir)) }}
-            </strong>
-
-        </span>
-
-    </div>
-
-    {{-- Kartu ringkasan --}}
-    <div class="row g-3 mb-4">
-
-        {{-- Total reservasi --}}
-        <div class="col-6 col-lg-3">
-
-            <div class="card border-0 rounded-4 h-100"
-                 style="background: #F3DCE9;">
-
-                <div class="card-body">
-
-                    <div class="text-muted mb-2">
-                        Total Reservasi
-                    </div>
-
-                    <h2 class="fw-bold mb-0">
-                        {{ $ringkasan->total_reservasi ?? 0 }}
-                    </h2>
-
-                    <small class="text-muted">
-                        Seluruh status reservasi
-                    </small>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {{-- Nilai reservasi --}}
-        <div class="col-6 col-lg-3">
-
-            <div class="card border-0 rounded-4 h-100"
-                 style="background: #E5F0E1;">
-
-                <div class="card-body">
-
-                    <div class="text-muted mb-2">
-                        Total Nilai Reservasi
-                    </div>
-
-                    <h4 class="fw-bold mb-0">
-
-                        Rp{{ number_format(
-                            $ringkasan->total_nilai_transaksi ?? 0,
-                            0,
-                            ',',
-                            '.'
-                        ) }}
-
-                    </h4>
-
-                    <small class="text-muted">
-                        Tidak termasuk reservasi ditolak
-                        dan dibatalkan
-                    </small>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {{-- Pembayaran diterima --}}
-        <div class="col-6 col-lg-3">
-
-            <div class="card border-0 rounded-4 h-100"
-                 style="background: #F6E8D5;">
-
-                <div class="card-body">
-
-                    <div class="text-muted mb-2">
-                        Pembayaran Terverifikasi
-                    </div>
-
-                    <h4 class="fw-bold mb-0">
-
-                        Rp{{ number_format(
-                            $ringkasan->total_dibayar ?? 0,
-                            0,
-                            ',',
-                            '.'
-                        ) }}
-
-                    </h4>
-
-                    <small class="text-muted">
-                        DP dan pelunasan yang diverifikasi
-                        dalam periode ini
-                    </small>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {{-- Total pembatalan --}}
-        <div class="col-6 col-lg-3">
-
-            <div class="card border-0 rounded-4 h-100"
-                 style="background: #E9DFF5;">
-
-                <div class="card-body">
-
-                    <div class="text-muted mb-2">
-                        Total Pembatalan
-                    </div>
-
-                    <h2 class="fw-bold mb-0">
-                        {{ $totalPembatalan }}
-                    </h2>
-
-                    <small class="text-muted">
-                        Disetujui Admin dalam periode ini
-                    </small>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {{-- Total konsultasi --}}
-        <div class="col-6 col-lg-3">
-
-            <div class="card border-0 rounded-4 h-100"
-                 style="background: #E9DFF5;">
-
-                <div class="card-body">
-
-                    <div class="text-muted mb-2">
-                        Total Konsultasi
-                    </div>
-
-                    <h2 class="fw-bold mb-0">
-                        {{ $totalKonsultasi }}
-                    </h2>
-
-                    <small class="text-muted">
-                        Konsultasi yang diajukan Customer
-                    </small>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    {{-- Keterangan laporan --}}
-    <div class="alert alert-info mb-4">
-
-        <i class="bi bi-info-circle"></i>
-
-        Nilai reservasi dihitung berdasarkan tanggal pemesanan,
-        sedangkan pembayaran terverifikasi dihitung berdasarkan
-        tanggal verifikasi Admin.
-
-        Nilai pembayaran belum dikurangi pengembalian dana.
-
-    </div>
-
-    {{-- Grafik nilai reservasi --}}
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-
-        <div class="card-body p-4">
-
-            <h5 class="fw-bold mb-1">
-                Grafik Nilai Reservasi Harian
+            <h5 class="fw-semibold mb-1">
+                5 Layanan Terlaris
             </h5>
 
-            <p class="text-muted small mb-4">
-                Nilai reservasi berdasarkan tanggal pemesanan,
+            <p class="text-muted small mb-0">
+
+                Berdasarkan jumlah pemesanan layanan,
                 tidak termasuk reservasi ditolak dan dibatalkan.
+
             </p>
-
-            @forelse($grafik as $item)
-
-                @php
-                    $persentase = min(
-                        100,
-                        max(
-                            0,
-                            ($item->total_pendapatan / $nilaiMaksimumGrafik) * 100
-                        )
-                    );
-                @endphp
-
-                <div class="mb-4">
-
-                    <div class="d-flex justify-content-between mb-2">
-
-                        <span class="fw-medium">
-
-                            {{ date('d M Y', strtotime($item->tanggal)) }}
-
-                        </span>
-
-                        <span class="fw-semibold">
-
-                            Rp{{ number_format(
-                                $item->total_pendapatan,
-                                0,
-                                ',',
-                                '.'
-                            ) }}
-
-                        </span>
-
-                    </div>
-
-                    <div class="progress rounded-pill"
-                         style="height: 14px; background: #F0E5EC;">
-
-                        <div class="progress-bar rounded-pill"
-                             role="progressbar"
-                             aria-label="Nilai reservasi harian"
-                             aria-valuenow="{{ $persentase }}"
-                             aria-valuemin="0"
-                             aria-valuemax="100"
-                             style="width: {{ $persentase }}%; background: #B56D96;">
-                        </div>
-
-                    </div>
-
-                </div>
-
-            @empty
-
-                <p class="text-muted text-center mb-0">
-                    Belum ada data reservasi pada periode ini.
-                </p>
-
-            @endforelse
 
         </div>
 
-    </div>
-
-    {{-- Lima layanan terpopuler --}}
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-
-        <div class="card-body p-4">
-
-            <h5 class="fw-bold mb-1">
-                5 Layanan Terpopuler
-            </h5>
-
-            <p class="text-muted small mb-4">
-                Layanan dengan jumlah pemesanan terbanyak,
-                tidak termasuk reservasi ditolak dan dibatalkan.
-            </p>
-
-            @php
-                $jumlahTerbanyak = max(
-                    1,
-                    (int) $layananTerlaris->max('total_terjual')
-                );
-            @endphp
+        <div class="card-body">
 
             @forelse($layananTerlaris as $item)
 
@@ -409,56 +461,74 @@
                     );
                 @endphp
 
-                <div class="mb-4">
+                <div class="report-ranking-item">
 
-                    <div class="d-flex justify-content-between
-                                align-items-center mb-2">
+                    <div class="report-ranking-header">
 
-                        <div>
+                        <div class="report-ranking-info">
 
-                            <div class="fw-semibold">
+                            <span class="report-ranking-number">
 
-                                {{ $loop->iteration }}.
-                                {{ $item->nama_layanan }}
+                                {{ $loop->iteration }}
+
+                            </span>
+
+                            <div>
+
+                                <div class="report-ranking-name">
+
+                                    {{ $item->nama_layanan }}
+
+                                </div>
+
+                                <div class="report-ranking-category">
+
+                                    {{ $item->nama_kategori }}
+
+                                </div>
 
                             </div>
 
-                            <small class="text-muted">
-                                {{ $item->nama_kategori }}
-                            </small>
+                        </div>
+
+                        <div class="report-ranking-count">
+
+                            {{ number_format(
+                                $item->total_terjual,
+                                0, ',', '.'
+                            ) }}
+
+                            pesanan
 
                         </div>
+
+                    </div>
+
+                    <div class="progress report-ranking-progress"
+                         role="progressbar"
+                         aria-label="Jumlah pemesanan {{ $item->nama_layanan }}"
+                         aria-valuenow="{{ $persentase }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+
+                        <div class="progress-bar"
+                             style="width: {{ $persentase }}%">
+                        </div>
+
+                    </div>
+
+                    <div class="report-ranking-price">
+
+                        Total nilai layanan:
 
                         <strong>
-                            {{ $item->total_terjual }} kali
+
+                            Rp{{ number_format(
+                                $item->total_nilai_layanan,
+                                0, ',', '.'
+                            ) }}
+
                         </strong>
-
-                    </div>
-
-                    <div class="progress rounded-pill"
-                         style="height: 12px; background: #F0E5EC;">
-
-                        <div class="progress-bar rounded-pill"
-                             role="progressbar"
-                             aria-label="Jumlah pemesanan layanan"
-                             aria-valuenow="{{ $persentase }}"
-                             aria-valuemin="0"
-                             aria-valuemax="100"
-                             style="width: {{ $persentase }}%; background: #B56D96;">
-                        </div>
-
-                    </div>
-
-                    <div class="small text-muted mt-2">
-
-                        Total nilai:
-
-                        Rp{{ number_format(
-                            $item->total_nilai_layanan,
-                            0,
-                            ',',
-                            '.'
-                        ) }}
 
                     </div>
 
@@ -466,9 +536,17 @@
 
             @empty
 
-                <p class="text-muted text-center mb-0">
-                    Belum ada layanan yang dipesan.
-                </p>
+                <div class="empty-state">
+
+                    <i class="bi bi-stars empty-state-icon"></i>
+
+                    <h5>Belum Ada Layanan Terlaris</h5>
+
+                    <p class="mb-0">
+                        Belum ada layanan yang dipesan pada periode ini.
+                    </p>
+
+                </div>
 
             @endforelse
 
@@ -476,36 +554,54 @@
 
     </div>
 
-    {{-- Laporan transaksi reservasi --}}
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
+    {{-- Daftar transaksi --}}
+    <div class="card report-card mb-4">
 
-        <div class="card-body p-4">
+        <div class="card-header d-flex flex-wrap
+                    justify-content-between align-items-center gap-2">
 
-            <h5 class="fw-bold mb-1">
-                Laporan Transaksi Reservasi
-            </h5>
+            <div>
 
-            <p class="text-muted small mb-3">
-                Riwayat seluruh reservasi berdasarkan periode
-                yang dipilih, dengan status pembayaran saat ini.
-            </p>
+                <h5 class="fw-semibold mb-1">
+                    Laporan Transaksi Reservasi
+                </h5>
+
+                <p class="text-muted small mb-0">
+                    Rincian reservasi dalam periode yang dipilih
+                    beserta status pembayaran saat ini.
+                </p>
+
+            </div>
+
+            <span class="badge badge-soft-primary">
+
+                {{ $transaksi->total() }} transaksi
+
+            </span>
+
+        </div>
+
+        <div class="card-body">
 
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle mb-0">
 
-                    <thead class="table-light">
+                    <thead>
 
                         <tr>
-                            <th>No</th>
+
+                            <th class="text-center">No.</th>
+                            <th>ID Reservasi</th>
                             <th>Tanggal</th>
                             <th>Customer</th>
                             <th>Nailist</th>
                             <th>Total Harga</th>
-                            <th>Dibayar</th>
+                            <th>Sudah Dibayar</th>
                             <th>Status Reservasi</th>
                             <th>Status Pembayaran</th>
-                            <th>Aksi</th>
+                            <th class="text-center">Aksi</th>
+
                         </tr>
 
                     </thead>
@@ -516,45 +612,66 @@
 
                             <tr>
 
-                                <td>
+                                {{-- Nomor --}}
+                                <td class="text-center">
+
                                     {{ $transaksi->firstItem() + $loop->index }}
-                                </td>
-
-                                <td>
-
-                                    {{ date(
-                                        'd-m-Y H:i',
-                                        strtotime($item->created_at)
-                                    ) }}
 
                                 </td>
 
+                                {{-- ID reservasi --}}
                                 <td>
+
+                                    <a href="{{ route('reservasi.show', $item->id) }}"
+                                       class="fw-medium text-decoration-none">
+
+                                        #{{ $item->id }}
+
+                                    </a>
+
+                                </td>
+
+                                {{-- Tanggal --}}
+                                <td class="text-nowrap">
+
+                                    {{ $item->created_at
+                                        ? \Illuminate\Support\Carbon::parse(
+                                            $item->created_at
+                                        )->format('d/m/Y H:i')
+                                        : '-' }}
+
+                                </td>
+
+                                {{-- Customer --}}
+                                <td class="fw-medium">
+
                                     {{ $item->nama_customer ?? '-' }}
+
                                 </td>
 
+                                {{-- Nailist --}}
                                 <td>
+
                                     {{ $item->nama_nailist ?? '-' }}
+
                                 </td>
 
-                                <td>
+                                {{-- Total harga --}}
+                                <td class="fw-semibold text-nowrap">
 
                                     Rp{{ number_format(
                                         $item->total_harga,
-                                        0,
-                                        ',',
-                                        '.'
+                                        0, ',', '.'
                                     ) }}
 
                                 </td>
 
-                                <td>
+                                {{-- Total dibayar --}}
+                                <td class="text-success text-nowrap">
 
                                     Rp{{ number_format(
                                         $item->total_dibayar,
-                                        0,
-                                        ',',
-                                        '.'
+                                        0, ',', '.'
                                     ) }}
 
                                 </td>
@@ -562,121 +679,50 @@
                                 {{-- Status reservasi --}}
                                 <td>
 
-                                    @switch($item->status)
+                                    <span class="badge text-nowrap
+                                        {{ $warnaReservasi[$item->status]
+                                            ?? 'badge-soft-secondary' }}">
 
-                                        @case('pending')
+                                        {{ $statusReservasi[$item->status]
+                                            ?? ucfirst($item->status) }}
 
-                                            <span class="badge bg-warning text-dark">
-                                                Menunggu Konfirmasi
-                                            </span>
-
-                                            @break
-
-                                        @case('confirmed')
-
-                                            <span class="badge bg-success">
-                                                Dikonfirmasi
-                                            </span>
-
-                                            @break
-
-                                        @case('in_progress')
-
-                                            <span class="badge bg-info text-dark">
-                                                Sedang Dikerjakan
-                                            </span>
-
-                                            @break
-
-                                        @case('completed')
-
-                                            <span class="badge bg-success">
-                                                Selesai
-                                            </span>
-
-                                            @break
-
-                                        @case('rejected')
-
-                                            <span class="badge bg-danger">
-                                                Ditolak
-                                            </span>
-
-                                            @break
-
-                                        @case('cancelled')
-
-                                            <span class="badge bg-secondary">
-                                                Dibatalkan
-                                            </span>
-
-                                            @break
-
-                                        @default
-
-                                            <span class="badge bg-secondary">
-                                                {{ ucfirst($item->status) }}
-                                            </span>
-
-                                    @endswitch
+                                    </span>
 
                                 </td>
 
                                 {{-- Status pembayaran --}}
                                 <td>
 
-                                    @switch($item->status_pembayaran)
+                                    <span class="badge text-nowrap
+                                        {{ $warnaPembayaran[$item->status_pembayaran]
+                                            ?? 'badge-soft-secondary' }}">
 
-                                        @case('belum_bayar')
+                                        {{ $statusPembayaran[$item->status_pembayaran]
+                                            ?? ucfirst(str_replace(
+                                                '_',
+                                                ' ',
+                                                $item->status_pembayaran ?? '-'
+                                            )) }}
 
-                                            <span class="badge bg-warning text-dark">
-                                                Belum Bayar
-                                            </span>
-
-                                            @break
-
-                                        @case('dp_terbayar')
-
-                                            <span class="badge bg-info text-dark">
-                                                DP Terbayar
-                                            </span>
-
-                                            @break
-
-                                        @case('lunas')
-
-                                            <span class="badge bg-success">
-                                                Lunas
-                                            </span>
-
-                                            @break
-
-                                        @default
-
-                                            <span class="badge bg-secondary">
-
-                                                {{ ucfirst(str_replace(
-                                                    '_',
-                                                    ' ',
-                                                    $item->status_pembayaran ?? '-'
-                                                )) }}
-
-                                            </span>
-
-                                    @endswitch
+                                    </span>
 
                                 </td>
 
-                                {{-- Detail reservasi --}}
+                                {{-- Tombol aksi --}}
                                 <td>
 
-                                    <a href="{{ route('reservasi.show', $item->id) }}"
-                                       class="btn btn-outline-primary btn-sm">
+                                    <div class="action-group">
 
-                                        <i class="bi bi-eye"></i>
-                                        Detail
+                                        <a href="{{ route('reservasi.show', $item->id) }}"
+                                           class="btn btn-outline-primary btn-action"
+                                           title="Detail Reservasi"
+                                           aria-label="Detail Reservasi">
 
-                                    </a>
+                                            <i class="bi bi-eye"></i>
+
+                                        </a>
+
+                                    </div>
 
                                 </td>
 
@@ -686,10 +732,30 @@
 
                             <tr>
 
-                                <td colspan="9"
-                                    class="text-center text-muted py-4">
+                                <td colspan="10">
 
-                                    Belum ada transaksi pada periode ini.
+                                    <div class="empty-state">
+
+                                        <i class="bi bi-receipt empty-state-icon"></i>
+
+                                        <h5>Belum Ada Transaksi</h5>
+
+                                        <p class="mb-3">
+
+                                            Tidak ada transaksi reservasi
+                                            dalam periode yang dipilih.
+
+                                        </p>
+
+                                        <a href="{{ route('reports.layanan-terlaris') }}"
+                                           class="btn btn-outline-primary btn-sm">
+
+                                            <i class="bi bi-arrow-clockwise me-1"></i>
+                                            Reset Periode
+
+                                        </a>
+
+                                    </div>
 
                                 </td>
 
@@ -704,15 +770,245 @@
             </div>
 
             {{-- Pagination --}}
-            <div class="mt-3">
+            @if($transaksi->hasPages())
 
-                {{ $transaksi->links('pagination::bootstrap-5') }}
+                <div class="mt-4">
 
-            </div>
+                    {{ $transaksi->links('pagination::bootstrap-5') }}
+
+                </div>
+
+            @endif
 
         </div>
 
     </div>
 
 </div>
+
+@push('scripts')
+
+@if($tanggalGrafik->isNotEmpty())
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+@endif
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const tanggalMulai = document.getElementById(
+            'tanggal_mulai'
+        );
+
+        const tanggalAkhir = document.getElementById(
+            'tanggal_akhir'
+        );
+
+        // Validasi rentang tanggal
+        function periksaTanggal() {
+
+            tanggalAkhir.min = tanggalMulai.value;
+
+            tanggalAkhir.setCustomValidity('');
+
+            if (
+                tanggalMulai.value &&
+                tanggalAkhir.value &&
+                tanggalAkhir.value < tanggalMulai.value
+            ) {
+
+                tanggalAkhir.setCustomValidity(
+                    'Tanggal akhir tidak boleh sebelum tanggal awal.'
+                );
+
+            }
+
+        }
+
+        tanggalMulai.addEventListener(
+            'change',
+            periksaTanggal
+        );
+
+        tanggalAkhir.addEventListener(
+            'change',
+            periksaTanggal
+        );
+
+        periksaTanggal();
+
+        // Grafik transaksi harian
+        const canvas = document.getElementById(
+            'grafikTransaksi'
+        );
+
+        if (!canvas) {
+            return;
+        }
+
+        if (typeof Chart === 'undefined') {
+
+            canvas.hidden = true;
+
+            document.getElementById('grafik-error')
+                .hidden = false;
+
+            return;
+
+        }
+
+        const labels = @json($labelGrafik);
+
+        const nilaiReservasi = @json($nilaiGrafikReservasi);
+
+        const nilaiPembayaran = @json($nilaiGrafikPembayaran);
+
+        function formatRupiah(nominal) {
+
+            return 'Rp' + Number(nominal)
+                .toLocaleString('id-ID');
+
+        }
+
+        new Chart(canvas, {
+
+            type: 'bar',
+
+            data: {
+
+                labels: labels,
+
+                datasets: [
+                    {
+                        label: 'Nilai Reservasi',
+                        data: nilaiReservasi,
+                        backgroundColor: '#E83E96',
+                        borderRadius: 5,
+                        maxBarThickness: 36
+                    },
+                    {
+                        label: 'Pembayaran Terverifikasi',
+                        data: nilaiPembayaran,
+                        backgroundColor: '#79A98B',
+                        borderRadius: 5,
+                        maxBarThickness: 36
+                    }
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        position: 'top',
+
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 20,
+
+                            font: {
+                                family: 'Poppins',
+                                size: 11
+                            }
+                        }
+
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function (context) {
+
+                                return context.dataset.label +
+                                    ': ' +
+                                    formatRupiah(context.parsed.y);
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    x: {
+
+                        grid: {
+                            display: false
+                        },
+
+                        ticks: {
+
+                            autoSkip: true,
+
+                            maxTicksLimit: 12,
+
+                            maxRotation: 0,
+
+                            color: '#756C66',
+
+                            font: {
+                                family: 'Poppins',
+                                size: 10
+                            }
+
+                        }
+
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        grid: {
+                            color: '#E5D8CD'
+                        },
+
+                        ticks: {
+
+                            color: '#756C66',
+
+                            font: {
+                                family: 'Poppins',
+                                size: 10
+                            },
+
+                            callback: function (value) {
+
+                                return formatRupiah(value);
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    });
+</script>
+
+@endpush
+
 @endsection

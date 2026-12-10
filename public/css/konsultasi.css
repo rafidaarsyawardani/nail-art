@@ -1,0 +1,628 @@
+/* Consultation History */
+
+.konsultasi-history-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.konsultasi-history-page .card-header {
+    padding: 18px 20px;
+}
+
+.konsultasi-history-page .card-body {
+    padding: 20px;
+}
+
+/* Consultation Budget */
+
+.konsultasi-budget {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    min-width: 100px;
+
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.konsultasi-budget small {
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* Service Recommendation */
+
+.konsultasi-rekomendasi {
+    min-width: 150px;
+    max-width: 250px;
+
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.konsultasi-rekomendasi small {
+    font-size: 11px;
+}
+
+/* Consultation Notice */
+
+.konsultasi-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    padding: 16px 20px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.konsultasi-notice-icon {
+    flex-shrink: 0;
+    font-size: 23px;
+    line-height: 1.4;
+    color: var(--primary-dark);
+}
+
+.konsultasi-notice h6 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 5px;
+}
+
+.konsultasi-notice p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+/* Responsive Mobile */
+
+@media (max-width: 767.98px) {
+
+    .konsultasi-history-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .konsultasi-history-page .card-header,
+    .konsultasi-history-page .card-body {
+        padding: 16px;
+    }
+
+    .konsultasi-notice {
+        padding: 14px;
+    }
+
+}
+
+/* Consultation Page */
+
+.konsultasi-page {
+    width: 100%;
+    max-width: 950px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+.konsultasi-header {
+    text-align: center;
+    padding: 8px 0;
+    margin-bottom: 24px;
+}
+
+.konsultasi-header .page-title {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.konsultasi-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.konsultasi-card .card-header {
+    padding: 18px 24px;
+
+    background-color: var(--white);
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.konsultasi-card .card-body {
+    padding: 24px;
+}
+
+/* Photo Upload */
+
+.konsultasi-upload-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--white);
+}
+
+.konsultasi-upload-preview {
+    width: 100%;
+    height: 230px;
+
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.konsultasi-upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+
+    text-align: center;
+}
+
+.konsultasi-upload-placeholder i {
+    font-size: 42px;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.konsultasi-upload-placeholder span {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.konsultasi-upload-placeholder small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.konsultasi-upload-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    object-fit: contain;
+}
+
+.konsultasi-upload-content {
+    padding: 14px;
+}
+
+.konsultasi-upload-content .form-control {
+    font-size: 12px;
+}
+
+.konsultasi-page [hidden] {
+    display: none !important;
+}
+
+/* Budget Summary */
+
+.konsultasi-budget-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    padding: 16px 20px;
+
+    background-color: var(--primary-light);
+    border-radius: var(--radius-md);
+}
+
+.konsultasi-budget-summary-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.konsultasi-budget-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    background-color: var(--white);
+    color: var(--primary-dark);
+
+    font-size: 22px;
+    border-radius: var(--radius-md);
+}
+
+.konsultasi-budget-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 3px;
+}
+
+.konsultasi-budget-summary-info small {
+    font-size: 11px;
+}
+
+.konsultasi-budget-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Consultation Form */
+
+.konsultasi-card textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.konsultasi-card .master-form-actions .btn {
+    min-height: 44px;
+}
+
+/* Responsive Tablet */
+
+@media (max-width: 991.98px) {
+
+    .konsultasi-header .page-title {
+        font-size: 32px;
+    }
+
+    .konsultasi-upload-preview {
+        height: 210px;
+    }
+
+}
+
+/* Responsive Mobile */
+
+@media (max-width: 767.98px) {
+
+    .konsultasi-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .konsultasi-header {
+        margin-bottom: 20px;
+    }
+
+    .konsultasi-header .page-title {
+        font-size: 28px;
+    }
+
+    .konsultasi-card .card-header,
+    .konsultasi-card .card-body {
+        padding: 16px;
+    }
+
+    .konsultasi-upload-preview {
+        height: 240px;
+    }
+
+    .konsultasi-budget-summary {
+        padding: 14px;
+    }
+
+    .konsultasi-budget-value {
+        font-size: 16px;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    .konsultasi-upload-preview {
+        height: 200px;
+    }
+
+    .konsultasi-upload-content {
+        padding: 12px;
+    }
+
+    .konsultasi-budget-summary {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .konsultasi-budget-value {
+        width: 100%;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+    }
+
+    .konsultasi-card .master-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .konsultasi-card .master-form-actions .btn {
+        width: 100%;
+    }
+
+}
+
+/* Consultation Detail */
+
+.konsultasi-detail-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.konsultasi-text-box {
+    padding: 18px 20px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.konsultasi-text-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+
+    margin-bottom: 10px;
+}
+
+.konsultasi-text-title i {
+    color: var(--primary-dark);
+}
+
+.konsultasi-text-content {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    margin-bottom: 0;
+}
+
+/* Consultation Photos */
+
+.konsultasi-photo-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--white);
+    overflow: hidden;
+}
+
+.konsultasi-photo-wrapper {
+    display: block;
+
+    width: 100%;
+    height: 300px;
+    padding: 12px;
+
+    background-color: var(--surface);
+}
+
+.konsultasi-photo-wrapper img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+}
+
+.konsultasi-photo-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    min-height: 65px;
+    padding: 14px;
+
+    border-top: 1px solid var(--border);
+}
+
+.konsultasi-photo-footer span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.konsultasi-photo-footer .btn {
+    font-size: 12px;
+}
+
+.konsultasi-photo-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    min-height: 365px;
+    padding: 20px;
+
+    background-color: var(--surface);
+
+    text-align: center;
+}
+
+.konsultasi-photo-placeholder i {
+    font-size: 42px;
+    color: var(--primary);
+}
+
+.konsultasi-photo-placeholder span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Consultation Recommendation */
+
+.konsultasi-service-result {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+
+    padding: 18px 20px;
+
+    background-color: var(--primary-light);
+    border-radius: var(--radius-md);
+}
+
+.konsultasi-service-result h5 {
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+.konsultasi-result-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 46px;
+    height: 46px;
+
+    background-color: var(--white);
+    color: var(--primary-dark);
+    border: 1px solid var(--primary-light);
+
+    border-radius: var(--radius-md);
+    font-size: 23px;
+}
+
+/* Consultation Estimation */
+
+.konsultasi-estimasi-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    height: 100%;
+    min-height: 170px;
+    padding: 22px 16px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    text-align: center;
+}
+
+.konsultasi-estimasi-label {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.konsultasi-estimasi-value {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.konsultasi-card .card-header h5 {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* Responsive Detail */
+
+@media (max-width: 991.98px) {
+
+    .konsultasi-photo-wrapper {
+        height: 260px;
+    }
+
+    .konsultasi-photo-placeholder {
+        min-height: 325px;
+    }
+
+    .konsultasi-estimasi-value {
+        font-size: 22px;
+    }
+
+}
+
+@media (max-width: 767.98px) {
+
+    .konsultasi-photo-wrapper {
+        height: 280px;
+    }
+
+    .konsultasi-photo-placeholder {
+        min-height: 230px;
+    }
+
+    .konsultasi-text-box {
+        padding: 16px;
+    }
+
+    .konsultasi-service-result {
+        padding: 16px;
+    }
+
+    .konsultasi-estimasi-card {
+        min-height: 145px;
+        padding: 18px 14px;
+    }
+
+}
+
+@media (max-width: 575.98px) {
+
+    .konsultasi-photo-wrapper {
+        height: 240px;
+    }
+
+    .konsultasi-photo-footer {
+        padding: 12px;
+    }
+
+    .konsultasi-text-content {
+        font-size: 13px;
+    }
+
+    .konsultasi-estimasi-value {
+        font-size: 21px;
+    }
+
+    .konsultasi-card .master-form-actions form {
+        width: 100%;
+    }
+
+    .konsultasi-service-result .btn {
+        width: 100%;
+    }
+
+}
